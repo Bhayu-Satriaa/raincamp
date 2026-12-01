@@ -302,16 +302,17 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
   * `lib/data-barang-server.js`: Fungsi Server Component `ambilBarangTercache()` dengan `"use cache"`, `cacheTag("barang")`, dan `cacheLife("hours")`.
   * `lib/respons.js` & `lib/klien-api.js`: Helper respons Route Handler seragam (`gagal`, `bacaJson` anti-500) serta helper `panggilApi` di klien yang aman terhadap respons `204 No Content` dan kegagalan jaringan.
 * **Route Handler REST API (`app/api/`):**
-  * `app/api/barang/route.js`: `GET` (filter `?kata=` & `?kategori=`) dan `POST` (validasi `skemaBarang` Zod, cek kode ganda `409`, `revalidateTag("barang", { expire: 0 })`, status `201 Created` + header `Location`).
+  * `app/api/barang/route.js`: `GET` (filter `?kata=` & `?kategori=`, serta tantangan `?urut=` & `?halaman=` memakai `terapkanKueri`) dan `POST` (validasi `skemaBarang` Zod, cek kode ganda `409`, `revalidateTag("barang", { expire: 0 })`, status `201 Created` + header `Location`).
   * `app/api/barang/[id]/route.js`: `GET` (`200`/`404`), `PUT` (`404` $\rightarrow$ `400` $\rightarrow$ `409` kode barang lain $\rightarrow$ `200` + `revalidateTag`), dan `DELETE` (`404` / `204 No Content` tanpa body + `revalidateTag`). Metode lain otomatis `405`.
   * `app/api/transaksi/route.js`: `POST` transaksi kasir yang memvalidasi item (`400`/`404`), kecukupan stok (`409`), menghitung ulang harga & total murni dari data server (mengabaikan harga palsu kiriman browser), memvalidasi `buatSkemaPembayaran` (`400`), mengurangi stok + `revalidateTag`, dan mengembalikan struk `201 Created`.
+  * `app/api/ringkasan/route.js` (*Tantangan Sprint*): `GET` mengembalikan metrik `ringkasanStok` langsung dari data server.
 * **Server Component, Metadata, Gambar, & Font Lokal:**
   * `app/page.js` & `app/barang/[id]/page.js`: Membaca `await ambilBarangTercache()`, dilengkapi `metadata.description` / `generateMetadata` dinamis, serta ilustrasi kategori `<Image width={160} height={120} />` (`public/gambar/kategori/*.png` berukuran `800×600`).
   * `app/layout.js`, `app/globals.css`, & `app/icon.svg`: Integrasi `next/font/local` (`app/fonts/inter-latin-wght-normal.woff2` SIL OFL tanpa butuh internet saat build), variabel `--font-inter` pada `@theme` Tailwind v4, `metadata.openGraph`, dan penggantian `favicon.ico` dengan `icon.svg`.
 * **Integrasi Client Component & Pengujian Otomatis:**
   * `HalamanBarang.js`, `ManajemenBarang.js`, `FormBarang.js`, `HalamanKasir.js`, `Kasir.js`, dan `FormPembayaran.js` sepenuhnya terhubung ke API (`useState` menggantikan `localStorage`, indikator `"Menyimpan..."`, pesan `role="alert"`, form/keranjang tidak hilang saat ditolak server, serta paginasi dinamis `perHalaman: 5` tetap terjaga).
-  * `__tests__/api-barang.test.js` (`@vitest-environment node`): **14 unit test** Route Handler dengan folder sementara terisolasi di `os.tmpdir()`.
-* **Verifikasi:** `npm run test:run` (10 berkas, **159 test lolos**), `npm run lint` (0 error/warning), `npm run format:cek` lolos, dan `npm run build` Next.js 16.4.6 Turbopack lolos bersih.
+  * `__tests__/api-barang.test.js` (`@vitest-environment node`): **18 unit test** Route Handler (14 test inti + 4 test pengayaan C5 & Tantangan) dengan folder sementara terisolasi di `os.tmpdir()`.
+* **Verifikasi:** `npm run test:run` (10 berkas, **163 test lolos**), `npm run lint` (0 error/warning), `npm run format:cek` lolos, dan `npm run build` Next.js 16.4.6 Turbopack lolos bersih.
 
 ---
 
@@ -343,6 +344,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
   * `4079734`: `feat(p6-p7): selesaikan modul p06 & p07 - custom hooks, paginasi dinamis, useReducer, context, react-hook-form, zod, dan modul kasir`.
   * `e632def`: `feat(p8): selesaikan modul p08 - vitest, react testing library, 131 test, fix bug keranjang, jsdoc, prettier, dan tabel skenario uji`.
   * `9be438e`: `feat(p9): selesaikan modul p09 - app router, root layout, rute dinamis barang/[id], navlink, 145 test, dan dokumentasi`.
+  * `75173e6`: `feat(p10): selesaikan modul p10 - satu sumber data server, cache & revalidateTag, route handler api barang & transaksi, font inter lokal, next/image, dan 159 test`.
 * **Workflow Push:** Setiap ada perubahan fungsional atau dokumentasi, lakukan build check (`npm run build`), commit dengan format semantik (`feat:`, `docs:`), dan push ke `origin main`.
 * **Pembuatan PDF:** Menggunakan Microsoft Edge headless via PowerShell:
   `Start-Process msedge -ArgumentList '--headless=new', '--print-to-pdf="<output.pdf>"', '--no-pdf-header-footer', '<file.html>' -Wait`

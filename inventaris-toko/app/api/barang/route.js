@@ -1,17 +1,29 @@
 import { ambilSemuaBarang, simpanSemuaBarang } from "@/lib/repo-barang";
 import { tambahBarang } from "@/lib/barang";
+import { terapkanKueri } from "@/lib/kueri";
 import { skemaBarang, galatPerKolom } from "@/lib/skema";
 import { gagal, bacaJson } from "@/lib/respons";
 import { revalidateTag } from "next/cache";
 import { TAG_BARANG } from "@/lib/data-barang-server";
 
 // GET /api/barang?kata=sabun&kategori=Kebersihan -> 200 [barang, ...]
+// Tantangan: bila ?urut= atau ?halaman= dikirim -> 200 { data, total, totalHalaman, halaman }
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const kata = (searchParams.get("kata") ?? "").trim().toLowerCase();
   const kategori = searchParams.get("kategori") ?? "";
 
   const daftar = await ambilSemuaBarang();
+
+  if (searchParams.has("urut") || searchParams.has("halaman")) {
+    const urut = searchParams.get("urut") ?? "nama-naik";
+    const halamanMentah = Number(searchParams.get("halaman") ?? 1);
+    const halaman = Number.isInteger(halamanMentah) && halamanMentah >= 1 ? halamanMentah : 1;
+    const perHalamanMentah = Number(searchParams.get("perHalaman") ?? 5);
+    const perHalaman = Number.isInteger(perHalamanMentah) && perHalamanMentah >= 1 ? perHalamanMentah : 5;
+    return Response.json(terapkanKueri(daftar, { kata, kategori, urut, halaman, perHalaman }));
+  }
+
   const hasil = daftar
     .filter((b) => !kata || b.nama.toLowerCase().includes(kata) || b.kode.toLowerCase().includes(kata))
     .filter((b) => !kategori || b.kategori === kategori);

@@ -12,6 +12,7 @@ import { revalidateTag } from "next/cache";
 import { GET as daftarGET, POST } from "@/app/api/barang/route";
 import { GET, PUT, DELETE } from "@/app/api/barang/[id]/route";
 import { POST as bayarPOST } from "@/app/api/transaksi/route";
+import { GET as ringkasanGET } from "@/app/api/ringkasan/route";
 
 const AKAR_PROYEK = process.cwd();
 let folderUji;
@@ -58,6 +59,21 @@ describe("GET /api/barang", () => {
   it("menyaring dengan ?kata dan ?kategori", async () => {
     const res = await daftarGET(minta("/api/barang?kata=sabun&kategori=Kebersihan"));
     expect((await res.json()).map((b) => b.nama)).toEqual(["Sabun Mandi", "Sabun Cuci Piring"]);
+  });
+
+  it("menyaring dengan ?kategori=Minuman saja (C5)", async () => {
+    const res = await daftarGET(minta("/api/barang?kategori=Minuman"));
+    expect(res.status).toBe(200);
+    expect((await res.json()).map((b) => b.nama)).toEqual(["Air Mineral 600 ml", "Teh Botol", "Kopi Sachet"]);
+  });
+
+  it("mendukung ?urut= dan ?halaman= dengan terapkanKueri (Tantangan)", async () => {
+    const res = await daftarGET(minta("/api/barang?urut=harga-turun&halaman=1"));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toMatchObject({ total: 12, totalHalaman: 3, halaman: 1 });
+    expect(body.data).toHaveLength(5);
+    expect(body.data[0].nama).toBe("Sabun Cuci Piring");
   });
 });
 
@@ -112,6 +128,12 @@ describe("/api/barang/[id]", () => {
     expect((await PUT(minta("/api/barang/99", "PUT", BARU), konteks(99))).status).toBe(404);
   });
 
+  it("PUT 400 bila body bukan JSON (C5)", async () => {
+    const res = await PUT(minta("/api/barang/12", "PUT", "halo"), konteks(12));
+    expect(res.status).toBe(400);
+    expect((await res.json()).pesan).toBe("Body harus berupa JSON.");
+  });
+
   it("DELETE 204 tanpa isi, lalu 404", async () => {
     const res = await DELETE(minta("/api/barang/12", "DELETE"), konteks(12));
     expect(res.status).toBe(204);
@@ -160,5 +182,19 @@ describe("POST /api/transaksi", () => {
   it("400 untuk keranjang kosong, 404 untuk barang yang tidak ada", async () => {
     expect((await bayar({ item: [] })).status).toBe(400);
     expect((await bayar({ item: [{ id: 99, jumlah: 1 }], metode: "qris", pelanggan: "", bayar: "" })).status).toBe(404);
+  });
+});
+
+describe("GET /api/ringkasan (Tantangan)", () => {
+  it("200 mengembalikan ringkasanStok dari data server", async () => {
+    const res = await ringkasanGET();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      jumlahJenis: 12,
+      totalUnit: 547,
+      nilaiPersediaan: 2425000,
+      habis: 2,
+      menipis: 3,
+    });
   });
 });
