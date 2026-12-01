@@ -11,7 +11,8 @@
     "test:run": "vitest run",
     "coverage": "vitest run --coverage",
     "format": "prettier --write .",
-    "format:cek": "prettier --check ."
+    "format:cek": "prettier --check .",
+    "data:reset": "node -e \"require('fs').copyFileSync('data/barang-awal.json','data/barang.json')\""
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",

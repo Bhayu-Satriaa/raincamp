@@ -2,13 +2,18 @@ import Link from "next/link";
 import { Boxes, PackageX, TriangleAlert, Wallet } from "lucide-react";
 import KartuStatistik from "@/components/KartuStatistik";
 import LabelStok from "@/components/LabelStok";
-import { daftarBarang } from "@/lib/data-barang";
+import { ambilBarangTercache } from "@/lib/data-barang-server";
 import { ringkasanStok, statusStok } from "@/lib/barang";
 import { formatRupiah } from "@/lib/format";
 import { NAMA_TOKO } from "@/lib/toko";
 
-// Server Component (bawaan): dihitung di server, browser hanya menerima HTML jadi.
-export default function Beranda() {
+// Server Component async: data dibaca langsung di server, lalu di-cache ("use cache" di ambilBarangTercache).
+export const metadata = {
+  description: `Ringkasan persediaan ${NAMA_TOKO}: nilai persediaan, stok menipis, dan stok habis.`,
+};
+
+export default async function Beranda() {
+  const daftarBarang = await ambilBarangTercache();
   const ringkas = ringkasanStok(daftarBarang);
   const perluDiisi = daftarBarang.filter((b) => statusStok(b.stok) !== "tersedia").sort((a, b) => a.stok - b.stok);
 
@@ -16,7 +21,7 @@ export default function Beranda() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Selamat datang di {NAMA_TOKO}</h1>
-        <p className="mt-1 text-sm text-zinc-500">Ringkasan persediaan dari data awal di server.</p>
+        <p className="mt-1 text-sm text-zinc-500">Ringkasan persediaan dari data di server.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

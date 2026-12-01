@@ -41,6 +41,7 @@ export default function FormBarang({ nilaiAwal, daftar = [], onSimpan, onBatal }
       : KOSONG,
   );
   const [galat, setGalat] = useState({});
+  const [menyimpan, setMenyimpan] = useState(false);
   const modeEdit = Boolean(nilaiAwal);
 
   function ubah(e) {
@@ -49,19 +50,28 @@ export default function FormBarang({ nilaiAwal, daftar = [], onSimpan, onBatal }
       ...lama,
       [name]: name === "kode" ? value.toUpperCase() : value,
     }));
-    if (galat[name])
+    if (galat[name]) {
       setGalat((lama) => ({
         ...lama,
         [name]: undefined,
       }));
+    }
   }
 
-  function kirim(e) {
+  async function kirim(e) {
     e.preventDefault();
+    // Validasi di browser dulu (cepat), server tetap memvalidasi ulang
     const hasil = validasiBarang(isian, daftar, nilaiAwal?.id ?? null);
     setGalat(hasil);
     if (adaGalat(hasil)) return;
-    onSimpan(isian);
+
+    setMenyimpan(true);
+    const jawaban = await onSimpan(isian); // { ok } atau { ok: false, galat }
+    setMenyimpan(false);
+    if (jawaban?.ok === false) {
+      setGalat(jawaban.galat ?? {});
+      return;
+    }
     if (!modeEdit) setIsian(KOSONG);
   }
 
@@ -76,8 +86,7 @@ export default function FormBarang({ nilaiAwal, daftar = [], onSimpan, onBatal }
     <form
       onSubmit={kirim}
       noValidate
-      className="grid gap-4 rounded-xl border border-slate-200
-          bg-white p-5 sm:grid-cols-2"
+      className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2"
     >
       <h2 className="text-lg font-bold sm:col-span-2">{modeEdit ? `Edit ${nilaiAwal.nama}` : "Tambah barang"}</h2>
 
@@ -160,7 +169,9 @@ export default function FormBarang({ nilaiAwal, daftar = [], onSimpan, onBatal }
       </Kolom>
 
       <div className="flex gap-2 sm:col-span-2">
-        <Tombol type="submit">{modeEdit ? "Simpan perubahan" : "Tambah barang"}</Tombol>
+        <Tombol type="submit" disabled={menyimpan}>
+          {menyimpan ? "Menyimpan..." : modeEdit ? "Simpan perubahan" : "Tambah barang"}
+        </Tombol>
         {modeEdit && (
           <Tombol type="button" varian="garis" onClick={onBatal}>
             Batal

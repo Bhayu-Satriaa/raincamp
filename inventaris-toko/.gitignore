@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# data kerja server (dibuat otomatis dari barang-awal.json)
+/data/barang.json

@@ -5,7 +5,7 @@ import { KeranjangProvider } from "@/context/KeranjangContext";
 import Kasir from "./Kasir";
 import Tombol from "../Tombol";
 
-export default function HalamanKasir({ sumber = "/data/barang.json" }) {
+export default function HalamanKasir({ sumber = "/api/barang" }) {
   const { data, memuat, galat, muatUlang } = useFetch(sumber);
 
   if (memuat) {

@@ -4,7 +4,7 @@ import { useFetch } from "@/hooks/useFetch";
 import ManajemenBarang from "./ManajemenBarang";
 import Tombol from "./Tombol";
 
-export default function HalamanBarang({ sumber = "/data/barang.json" }) {
+export default function HalamanBarang({ sumber = "/api/barang" }) {
   const { data, memuat, galat, muatUlang } = useFetch(sumber);
 
   if (memuat) {
@@ -20,7 +20,7 @@ export default function HalamanBarang({ sumber = "/data/barang.json" }) {
 
   if (galat) {
     return (
-      <div role="alert" className="rounded-lg border-red-300 bg-red-50 p-4 text-red-800">
+      <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-800">
         <p className="font-semibold">Gagal memuat data barang.</p>
         <p className="text-sm">{galat}</p>
         <div className="mt-3">

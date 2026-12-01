@@ -23,9 +23,10 @@ export default function FormPembayaran({ total, nonaktif, onBayar }) {
   const metode = useWatch({ control, name: "metode" });
   const bayar = Number(useWatch({ control, name: "bayar" })) || 0;
 
-  function kirim(data) {
-    onBayar(data); // data sudah lolos validasi Zod; bayar sudah berupa angka
-    reset(AWAL);
+  async function kirim(data) {
+    // data sudah lolos validasi Zod; bayar sudah berupa angka
+    const berhasil = await onBayar(data);
+    if (berhasil !== false) reset(AWAL); // jika server menolak, isian tetap ada
   }
 
   const kelas = (galat) => `w-full rounded-lg border px-3 py-2 ${galat ? "border-red-500" : "border-slate-300"}`;

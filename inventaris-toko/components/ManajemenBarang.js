@@ -3,20 +3,19 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Boxes, PackageX, Pencil, Trash2, TriangleAlert, Wallet } from "lucide-react";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useDebounce } from "@/hooks/useDebounce";
 import FormBarang from "./FormBarang";
 import KontrolDaftar from "./KontrolDaftar";
 import Paginasi from "./Paginasi";
-import Tombol from "./Tombol";
 import DialogKonfirmasi from "./DialogKonfirmasi";
 import KartuStatistik from "./KartuStatistik";
 import LabelStok from "./LabelStok";
 import TabelData from "./TabelData";
-import { ringkasanStok, tambahBarang, ubahBarang, hapusBarang } from "@/lib/barang";
+import { ringkasanStok } from "@/lib/barang";
 import { formatRupiah } from "@/lib/format";
 import { terapkanKueri } from "@/lib/kueri";
 import { NAMA_TOKO } from "@/lib/toko";
+import { panggilApi } from "@/lib/klien-api";
 
 const KUERI_AWAL = {
   kata: "",
@@ -27,10 +26,10 @@ const KUERI_AWAL = {
 };
 
 export default function ManajemenBarang({ barangAwal }) {
-  const [daftar, setDaftar] = useLocalStorage("inventaris:barang", barangAwal);
+  const [daftar, setDaftar] = useState(barangAwal); // salinan di browser; sumber kebenaran ada di server
   const [diedit, setDiedit] = useState(null);
   const [akanDihapus, setAkanDihapus] = useState(null);
-  const [pesan, setPesan] = useState("");
+  const [pesan, setPesan] = useState(null); // { jenis: "sukses" | "galat", teks }
 
   const [kueri, setKueri] = useState(KUERI_AWAL);
   const kataTunda = useDebounce(kueri.kata, 300);
@@ -38,7 +37,7 @@ export default function ManajemenBarang({ barangAwal }) {
   const ringkas = ringkasanStok(daftar);
   const hasil = terapkanKueri(daftar, { ...kueri, kata: kataTunda });
 
-  // Efek sederhana: judul tab browser mengikuti jumlah barang
+  // Efek sederhana: judul tab browser mengikuti jumlah barang (menimpa judul dari metadata)
   useEffect(() => {
     document.title = `Barang (${daftar.length}) · ${NAMA_TOKO}`;
   }, [daftar.length]);
@@ -47,28 +46,38 @@ export default function ManajemenBarang({ barangAwal }) {
   const ubahKueri = (perubahan) => setKueri((lama) => ({ ...lama, ...perubahan, halaman: 1 }));
   const pindahHalaman = (h) => setKueri((lama) => ({ ...lama, halaman: h }));
 
-  function kembalikanDataAwal() {
-    setDaftar(barangAwal);
-    setKueri(KUERI_AWAL);
-    setPesan("Data dikembalikan ke 12 barang awal.");
-  }
+  // Simpan ke server lewat Route Handler, lalu perbarui salinan di browser dengan jawaban server
+  async function simpan(isian) {
+    const { ok, data } = diedit
+      ? await panggilApi(`/api/barang/${diedit.id}`, "PUT", isian)
+      : await panggilApi("/api/barang", "POST", isian);
 
-  function simpan(isian) {
+    if (!ok) {
+      setPesan({ jenis: "galat", teks: data?.pesan ?? "Gagal menyimpan barang." });
+      return { ok: false, galat: data?.galat };
+    }
     if (diedit) {
-      setDaftar((lama) => ubahBarang(lama, diedit.id, isian));
-      setPesan(`${isian.nama} berhasil diperbarui.`);
+      setDaftar((lama) => lama.map((b) => (b.id === data.id ? data : b)));
+      setPesan({ jenis: "sukses", teks: `${data.nama} berhasil diperbarui.` });
       setDiedit(null);
     } else {
-      setDaftar((lama) => tambahBarang(lama, isian));
-      setPesan(`${isian.nama} berhasil ditambahkan.`);
+      setDaftar((lama) => [...lama, data]);
+      setPesan({ jenis: "sukses", teks: `${data.nama} berhasil ditambahkan.` });
     }
+    return { ok: true };
   }
 
-  function konfirmasiHapus() {
-    setDaftar((lama) => hapusBarang(lama, akanDihapus.id));
-    setPesan(`${akanDihapus.nama} dihapus.`);
-    if (diedit?.id === akanDihapus.id) setDiedit(null);
+  async function konfirmasiHapus() {
+    const target = akanDihapus;
     setAkanDihapus(null);
+    const { ok, data } = await panggilApi(`/api/barang/${target.id}`, "DELETE");
+    if (!ok) {
+      setPesan({ jenis: "galat", teks: data?.pesan ?? "Gagal menghapus barang." });
+      return;
+    }
+    setDaftar((lama) => lama.filter((b) => b.id !== target.id));
+    setPesan({ jenis: "sukses", teks: `${target.nama} dihapus.` });
+    if (diedit?.id === target.id) setDiedit(null);
   }
 
   const kolom = [
@@ -144,8 +153,13 @@ export default function ManajemenBarang({ barangAwal }) {
       />
 
       {pesan && (
-        <p role="status" className="rounded-lg bg-emerald-50 px-4 py-2 text-emerald-800">
-          {pesan}
+        <p
+          role={pesan.jenis === "galat" ? "alert" : "status"}
+          className={`rounded-lg px-4 py-2 ${
+            pesan.jenis === "galat" ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"
+          }`}
+        >
+          {pesan.teks}
         </p>
       )}
 
@@ -165,12 +179,7 @@ export default function ManajemenBarang({ barangAwal }) {
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Paginasi halaman={hasil.halaman} totalHalaman={hasil.totalHalaman} onPindah={pindahHalaman} />
-        <Tombol varian="garis" type="button" onClick={kembalikanDataAwal}>
-          Kembalikan data awal
-        </Tombol>
-      </div>
+      <Paginasi halaman={hasil.halaman} totalHalaman={hasil.totalHalaman} onPindah={pindahHalaman} />
 
       {akanDihapus && (
         <DialogKonfirmasi

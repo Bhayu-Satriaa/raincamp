@@ -89,8 +89,11 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
   * **Unit SKKNI:** `J.620100.033.02` (Melaksanakan Pengujian Unit Program), `J.620100.023.02` (Membuat Dokumen Kode Program), dan `J.620100.025.02` (Melakukan Debugging).
   * **File:** `1-materi.pdf` (Konsep skenario uji Normal/Batas/Salah/Regresi, Tabel Skenario Uji Asesor, Setup Vitest + jsdom + Oxc JSX, `it.each`, React Testing Library + `user-event`, `renderHook` + fake timers, Debugging pesan test & bug nyata `Keranjang.js`, Coverage `v8`, ESLint `eslint-plugin-jsdoc`, Prettier, dan JSDoc), `2-praktik.pdf` (Panduan praktik A1–A5, Sprint B 130+ test & berburu 5 bug `berbug.js`, kunci lengkap, evaluasi C1–C7), serta `3-slide.pdf` (Slide presentasi).
 * **`modul/P09/` — Pertemuan 9: App Router, Layout, dan Rute Dinamis**
-  * **Unit SKKNI:** `J.620100.019.02` (Menggunakan Library atau Komponen Pre-Existing) & `J.620100.017.02` (Mengimplementasikan Pemrograman Terstruktur).
+  * **Unit SKKNI:** `J.620100.019.02` (Menggunakan Library atau Komponen Pre-Existing) & `J.620100.017.02` (Menggunakan Library atau Komponen Pre-Existing / Mengimplementasikan Pemrograman Terstruktur).
   * **File:** `1-materi.pdf` (Keunggulan Next.js vs React murni, struktur `app/`, `layout.js` & template `metadata`, rute dinamis `[id]` + `await params` + `generateStaticParams` dengan Cache Components, `Link` / `useRouter` / `usePathname`, batas Server vs Client Component di daun `NavLink`, `loading.js`, `error.js` dengan `retry`, `not-found.js`, serta batas data server vs `localStorage`), `2-praktik.pdf` (Panduan praktik A1–A4, Sprint B 5 halaman dengan layout bersama, 14 test baru, evaluasi C1–C6), serta `3-slide.pdf` (Slide presentasi 18 slide).
+* **`modul/P10/` — Pertemuan 10: Data di Server dan Route Handler**
+  * **Unit SKKNI:** `J.620100.019.02` (Menggunakan Library atau Komponen Pre-Existing).
+  * **File:** `1-materi.pdf` (Satu sumber data server `data/barang.json`, Server Component async, `"use cache"` + `cacheTag` + `cacheLife` + `revalidateTag`, `generateMetadata` + `openGraph`, `app/icon.svg`, `next/image`, `next/font/local`, Route Handler `GET`/`POST`/`PUT`/`DELETE`, kode status HTTP `200`/`201`/`204`/`400`/`404`/`405`/`409`, keamanan harga transaksi server, `panggilApi`, dan pengujian Route Handler di lingkungan Node), `2-praktik-gambar-v3.pdf` (Persiapan `data:reset` & aset, Praktik A1–A4, Sprint B API barang & transaksi + 16 skenario `curl`, kunci lengkap, evaluasi C1–C5), serta `3-slide.pdf` (Slide presentasi 18 slide).
 
 ---
 
@@ -291,7 +294,28 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 13. Aset Statis & Dokumentasi
+## 13. Implementasi Pertemuan 10: Data di Server dan Route Handler (SELESAI)
+* **Panduan Sumber:** `modul/P10/1-materi.pdf`, `modul/P10/2-praktik-gambar-v3.pdf`, & `modul/P10/3-slide.pdf` (Unit SKKNI `J.620100.019.02`).
+* **Satu Sumber Data Server (`inventaris-toko/data/` & `lib/`):**
+  * `data/barang-awal.json`: Master data awal 12 barang (terlacak di Git), disalin ke `data/barang.json` (diabaikan di `.gitignore`) melalui skrip `npm run data:reset`.
+  * `lib/repo-barang.js`: Satu-satunya modul baca/tulis berkas JSON (`folderData`, `ambilSemuaBarang` dengan auto-copy saat `ENOENT`, dan `simpanSemuaBarang`) memakai path statis `path.join(process.cwd(), "data")` agar bebas peringatan *Dynamic filesystem access*.
+  * `lib/data-barang-server.js`: Fungsi Server Component `ambilBarangTercache()` dengan `"use cache"`, `cacheTag("barang")`, dan `cacheLife("hours")`.
+  * `lib/respons.js` & `lib/klien-api.js`: Helper respons Route Handler seragam (`gagal`, `bacaJson` anti-500) serta helper `panggilApi` di klien yang aman terhadap respons `204 No Content` dan kegagalan jaringan.
+* **Route Handler REST API (`app/api/`):**
+  * `app/api/barang/route.js`: `GET` (filter `?kata=` & `?kategori=`) dan `POST` (validasi `skemaBarang` Zod, cek kode ganda `409`, `revalidateTag("barang", { expire: 0 })`, status `201 Created` + header `Location`).
+  * `app/api/barang/[id]/route.js`: `GET` (`200`/`404`), `PUT` (`404` $\rightarrow$ `400` $\rightarrow$ `409` kode barang lain $\rightarrow$ `200` + `revalidateTag`), dan `DELETE` (`404` / `204 No Content` tanpa body + `revalidateTag`). Metode lain otomatis `405`.
+  * `app/api/transaksi/route.js`: `POST` transaksi kasir yang memvalidasi item (`400`/`404`), kecukupan stok (`409`), menghitung ulang harga & total murni dari data server (mengabaikan harga palsu kiriman browser), memvalidasi `buatSkemaPembayaran` (`400`), mengurangi stok + `revalidateTag`, dan mengembalikan struk `201 Created`.
+* **Server Component, Metadata, Gambar, & Font Lokal:**
+  * `app/page.js` & `app/barang/[id]/page.js`: Membaca `await ambilBarangTercache()`, dilengkapi `metadata.description` / `generateMetadata` dinamis, serta ilustrasi kategori `<Image width={160} height={120} />` (`public/gambar/kategori/*.png` berukuran `800×600`).
+  * `app/layout.js`, `app/globals.css`, & `app/icon.svg`: Integrasi `next/font/local` (`app/fonts/inter-latin-wght-normal.woff2` SIL OFL tanpa butuh internet saat build), variabel `--font-inter` pada `@theme` Tailwind v4, `metadata.openGraph`, dan penggantian `favicon.ico` dengan `icon.svg`.
+* **Integrasi Client Component & Pengujian Otomatis:**
+  * `HalamanBarang.js`, `ManajemenBarang.js`, `FormBarang.js`, `HalamanKasir.js`, `Kasir.js`, dan `FormPembayaran.js` sepenuhnya terhubung ke API (`useState` menggantikan `localStorage`, indikator `"Menyimpan..."`, pesan `role="alert"`, form/keranjang tidak hilang saat ditolak server, serta paginasi dinamis `perHalaman: 5` tetap terjaga).
+  * `__tests__/api-barang.test.js` (`@vitest-environment node`): **14 unit test** Route Handler dengan folder sementara terisolasi di `os.tmpdir()`.
+* **Verifikasi:** `npm run test:run` (10 berkas, **159 test lolos**), `npm run lint` (0 error/warning), `npm run format:cek` lolos, dan `npm run build` Next.js 16.4.6 Turbopack lolos bersih.
+
+---
+
+## 14. Aset Statis & Dokumentasi
 * **Folder `public/`**:
   * `foto.jpg`: Foto profil kandidat (digunakan pada `/cv`).
   * `deepseek-icon.svg`: Ikon paus DeepSeek vektor resolusi tajam (`#4D6BFE`).
@@ -305,7 +329,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 14. Konfigurasi Git & Riwayat Milestone
+## 15. Konfigurasi Git & Riwayat Milestone
 * **Branch Utama:** `main`.
 * **Remote Repository:** `https://github.com/Bhayu-Satriaa/raincamp`
 * **File `.gitignore`:** Mengabaikan `html-practice/` dan folder latihan internal `belajar-js/`.
@@ -318,6 +342,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
   * `b435478`: `feat(p5): selesaikan modul p05 - state, controlled form, validasi, dialog konfirmasi, dan manajemen barang`.
   * `4079734`: `feat(p6-p7): selesaikan modul p06 & p07 - custom hooks, paginasi dinamis, useReducer, context, react-hook-form, zod, dan modul kasir`.
   * `e632def`: `feat(p8): selesaikan modul p08 - vitest, react testing library, 131 test, fix bug keranjang, jsdoc, prettier, dan tabel skenario uji`.
+  * `9be438e`: `feat(p9): selesaikan modul p09 - app router, root layout, rute dinamis barang/[id], navlink, 145 test, dan dokumentasi`.
 * **Workflow Push:** Setiap ada perubahan fungsional atau dokumentasi, lakukan build check (`npm run build`), commit dengan format semantik (`feat:`, `docs:`), dan push ke `origin main`.
 * **Pembuatan PDF:** Menggunakan Microsoft Edge headless via PowerShell:
   `Start-Process msedge -ArgumentList '--headless=new', '--print-to-pdf="<output.pdf>"', '--no-pdf-header-footer', '<file.html>' -Wait`
