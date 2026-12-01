@@ -87,7 +87,10 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
   * **File:** `1-materi.pdf` (`useReducer`, Context + `useMemo` + `useCallback`, React Hook Form + Zod, `useWatch`), `2-praktik-gambar-v2.pdf` (Persiapan package, Praktik A1–A4, Sprint B Modul Kasir `/kasir`, 12 skenario uji, evaluasi C1–C5), serta `3-slide.pdf` (Slide presentasi).
 * **`modul/P08/` — Pertemuan 8: Unit Testing (Vitest & React Testing Library), Debugging, ESLint, Prettier, & JSDoc**
   * **Unit SKKNI:** `J.620100.033.02` (Melaksanakan Pengujian Unit Program), `J.620100.023.02` (Membuat Dokumen Kode Program), dan `J.620100.025.02` (Melakukan Debugging).
-  * **File:** `1-materi.docx.pdf` (Konsep skenario uji Normal/Batas/Salah/Regresi, Tabel Skenario Uji Asesor, Setup Vitest + jsdom + Oxc JSX, `it.each`, React Testing Library + `user-event`, `renderHook` + fake timers, Debugging pesan test & bug nyata `Keranjang.js`, Coverage `v8`, ESLint `eslint-plugin-jsdoc`, Prettier, dan JSDoc di seluruh fungsi `lib/`).
+  * **File:** `1-materi.pdf` (Konsep skenario uji Normal/Batas/Salah/Regresi, Tabel Skenario Uji Asesor, Setup Vitest + jsdom + Oxc JSX, `it.each`, React Testing Library + `user-event`, `renderHook` + fake timers, Debugging pesan test & bug nyata `Keranjang.js`, Coverage `v8`, ESLint `eslint-plugin-jsdoc`, Prettier, dan JSDoc), `2-praktik.pdf` (Panduan praktik A1–A5, Sprint B 130+ test & berburu 5 bug `berbug.js`, kunci lengkap, evaluasi C1–C7), serta `3-slide.pdf` (Slide presentasi).
+* **`modul/P09/` — Pertemuan 9: App Router, Layout, dan Rute Dinamis**
+  * **Unit SKKNI:** `J.620100.019.02` (Menggunakan Library atau Komponen Pre-Existing) & `J.620100.017.02` (Mengimplementasikan Pemrograman Terstruktur).
+  * **File:** `1-materi.pdf` (Keunggulan Next.js vs React murni, struktur `app/`, `layout.js` & template `metadata`, rute dinamis `[id]` + `await params` + `generateStaticParams` dengan Cache Components, `Link` / `useRouter` / `usePathname`, batas Server vs Client Component di daun `NavLink`, `loading.js`, `error.js` dengan `retry`, `not-found.js`, serta batas data server vs `localStorage`), `2-praktik.pdf` (Panduan praktik A1–A4, Sprint B 5 halaman dengan layout bersama, 14 test baru, evaluasi C1–C6), serta `3-slide.pdf` (Slide presentasi 18 slide).
 
 ---
 
@@ -239,7 +242,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 ---
 
 ## 11. Implementasi Pertemuan 8: Unit Testing, Debugging, ESLint, Prettier, & JSDoc (SELESAI)
-* **Panduan Sumber:** `modul/P08/1-materi.docx.pdf` (Unit SKKNI `J.620100.033.02`, `J.620100.023.02`, `J.620100.025.02`).
+* **Panduan Sumber:** `modul/P08/1-materi.pdf`, `modul/P08/2-praktik.pdf`, & `modul/P08/3-slide.pdf` (Unit SKKNI `J.620100.033.02`, `J.620100.023.02`, `J.620100.025.02`).
 * **Persiapan Alat Uji & Kualitas Kode (`inventaris-toko/`):**
   * Terpasang: `vitest` (`^5.1.2`), `@vitejs/plugin-react`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `@testing-library/jest-dom`, `@vitest/coverage-v8`, `prettier`, dan `eslint-plugin-jsdoc`.
   * `vitest.config.mjs`: Konfigurasi `environment: "jsdom"`, `oxc` JSX parser untuk file `.js`, alias `@/`, `vitest.setup.js` (`jest-dom` + `cleanup()`), dan provider coverage `v8`.
@@ -262,7 +265,33 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 12. Aset Statis & Dokumentasi
+## 12. Implementasi Pertemuan 9: App Router, Layout, dan Rute Dinamis (SELESAI)
+* **Panduan Sumber:** `modul/P09/1-materi.pdf`, `modul/P09/2-praktik.pdf`, & `modul/P09/3-slide.pdf` (Unit SKKNI `J.620100.019.02` & `J.620100.017.02`).
+* **Pustaka Data & Fungsi Murni (`lib/`):**
+  * `lib/toko.js`: Sumber kebenaran tunggal `NAMA_TOKO` (`"Toko Daeng 24 Jam"`) dan susunan 4 menu navigasi `MENU` (`/`, `/barang`, `/kasir`, `/tentang`).
+  * `lib/barang.js`: Penambahan fungsi murni ber-JSDoc `cariBarang(daftar, id)` (konversi `Number(id)` & validasi bilangan bulat) dan `barangSekategori(daftar, barang)` (filter kategori sama tanpa barang acuan, urut `localeCompare("id")`).
+* **Pemisahan Server vs Client Component di Daun (`components/`):**
+  * `components/NavLink.js` (`"use client"`): Komponen daun pembaca `usePathname()` dengan logika anti-bug `startsWith` (`pathname === href || (href !== "/" && pathname.startsWith(\`${href}/\`))`), `aria-current="page"`, dan pill aktif *Clean Modern SaaS*.
+  * `components/Navbar.js` (tetap *Server Component*): Header *sticky glassmorphism* yang merender `MENU` menggunakan `<NavLink>`.
+  * `components/Footer.js` (*Server Component*): Penghapusan atribut lama `id="tentang"`.
+  * `components/TombolKembali.js` (`"use client"`): Tombol kembali berbasis `useRouter().back()`.
+  * `components/ManajemenBarang.js`: Kolom `nama` pada `TabelData` diubah menjadi tautan `<Link href={\`/barang/\${b.id}\`}>` dan judul tab diseragamkan menjadi `` `Barang (${daftar.length}) · ${NAMA_TOKO}` ``.
+* **Root Layout, Penanganan Keadaan, & 5 Halaman Utama (`app/`):**
+  * `app/layout.js`: `RootLayout` membungkus seluruh aplikasi dengan `Navbar`, `<main>`, dan `Footer` satu kali, dilengkapi `metadata.title` bertemplate `` `%s · ${NAMA_TOKO}` `` dan default `` `Inventaris ${NAMA_TOKO}` ``.
+  * `app/page.js` (`/` — *Server Component*): Sapaan beranda, 4 `KartuStatistik`, daftar **Perlu diisi ulang (5)** terurut stok terkecil dengan tautan ke detail, serta tombol pintas ke `/barang` dan `/kasir`.
+  * `app/barang/page.js` (`/barang` — *Server Component*): Metadata `"Barang"` + render `<HalamanBarang />`.
+  * `app/barang/[id]/page.js`, `loading.js`, & `not-found.js` (`/barang/[id]`): Rute dinamis async (`await params`) dengan `generateStaticParams()` (prerender 12 barang untuk Next.js 16 `cacheComponents: true`), `generateMetadata`, `notFound()`, `<TombolKembali />`, detail `<dl>` 5 atribut, rekomendasi barang sekategori, skeleton `aria-busy="true"`, dan halaman *Barang tidak ditemukan*.
+  * `app/kasir/page.js` (`/kasir`): Dibersihkan dari `Navbar`/`Footer` lokal dengan metadata `"Kasir"`.
+  * `app/tentang/page.js` (`/tentang` — *Server Component*): Penjelasan proyek sertifikasi BNSP Junior Programmer dan tabel semantik 6 teknologi.
+  * `app/error.js` (`"use client"`, prop `retry` Next.js 16.4) & `app/not-found.js` (404 global).
+* **Pengujian Otomatis & Dokumentasi Portofolio:**
+  * `__tests__/barang.test.js` (+9 test untuk `cariBarang` & `barangSekategori`) dan `__tests__/navlink.test.jsx` (+5 test menu aktif dengan `vi.hoisted` & `vi.mock("next/navigation")`, termasuk regresi `/kasirr`).
+  * `docs/penelusuran-rute-p09.md`: Dokumentasi struktur `app/`, Tabel C2 penelusuran URL ke berkas, dan evaluasi C3 `"use client"`.
+* **Verifikasi:** `npm run test:run` (9 berkas, **145 test lolos**), `npm run lint` (0 error/warning), `npm run format:cek` lolos, dan `npm run build` Next.js 16.4.6 Turbopack lolos (21 halaman statis/PPR terbentuk).
+
+---
+
+## 13. Aset Statis & Dokumentasi
 * **Folder `public/`**:
   * `foto.jpg`: Foto profil kandidat (digunakan pada `/cv`).
   * `deepseek-icon.svg`: Ikon paus DeepSeek vektor resolusi tajam (`#4D6BFE`).
@@ -276,7 +305,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 13. Konfigurasi Git & Riwayat Milestone
+## 14. Konfigurasi Git & Riwayat Milestone
 * **Branch Utama:** `main`.
 * **Remote Repository:** `https://github.com/Bhayu-Satriaa/raincamp`
 * **File `.gitignore`:** Mengabaikan `html-practice/` dan folder latihan internal `belajar-js/`.

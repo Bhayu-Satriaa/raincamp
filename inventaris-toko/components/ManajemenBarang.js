@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Boxes, PackageX, Pencil, Trash2, TriangleAlert, Wallet } from "lucide-react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -15,6 +16,7 @@ import TabelData from "./TabelData";
 import { ringkasanStok, tambahBarang, ubahBarang, hapusBarang } from "@/lib/barang";
 import { formatRupiah } from "@/lib/format";
 import { terapkanKueri } from "@/lib/kueri";
+import { NAMA_TOKO } from "@/lib/toko";
 
 const KUERI_AWAL = {
   kata: "",
@@ -38,7 +40,7 @@ export default function ManajemenBarang({ barangAwal }) {
 
   // Efek sederhana: judul tab browser mengikuti jumlah barang
   useEffect(() => {
-    document.title = `Inventaris (${daftar.length} barang)`;
+    document.title = `Barang (${daftar.length}) · ${NAMA_TOKO}`;
   }, [daftar.length]);
 
   // Mengubah filter selalu kembali ke halaman 1; pindah halaman hanya mengubah halaman
@@ -71,7 +73,18 @@ export default function ManajemenBarang({ barangAwal }) {
 
   const kolom = [
     { kunci: "kode", judul: "Kode" },
-    { kunci: "nama", judul: "Nama barang" },
+    {
+      kunci: "nama",
+      judul: "Nama barang",
+      tampil: (b) => (
+        <Link
+          href={`/barang/${b.id}`}
+          className="font-medium text-indigo-600 transition hover:text-indigo-700 hover:underline"
+        >
+          {b.nama}
+        </Link>
+      ),
+    },
     { kunci: "kategori", judul: "Kategori" },
     {
       kunci: "harga",
