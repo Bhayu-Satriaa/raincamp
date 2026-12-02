@@ -7,6 +7,9 @@ import os from "node:os";
 
 // revalidateTag hanya berjalan di dalam Next.js; di test diganti fungsi palsu
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), cacheTag: vi.fn(), cacheLife: vi.fn() }));
+// Sesi admin diganti nilai yang bisa diatur per test (bawaan: sudah masuk)
+const sesi = vi.hoisted(() => ({ isi: { nama: "admin" } }));
+vi.mock("@/lib/sesi", () => ({ ambilSesi: async () => sesi.isi }));
 
 import { revalidateTag } from "next/cache";
 import { GET as daftarGET, POST } from "@/app/api/barang/route";
@@ -24,6 +27,7 @@ beforeEach(async () => {
   await mkdir(path.join(folderUji, "data"));
   await copyFile(path.join(AKAR_PROYEK, "data/barang-awal.json"), path.join(folderUji, "data/barang-awal.json"));
   vi.spyOn(process, "cwd").mockReturnValue(folderUji);
+  sesi.isi = { nama: "admin" };
 });
 
 afterEach(async () => {
@@ -196,5 +200,17 @@ describe("GET /api/ringkasan (Tantangan)", () => {
       habis: 2,
       menipis: 3,
     });
+  });
+});
+
+describe("perlindungan API: wajib admin untuk mengubah data", () => {
+  it("POST, PUT, DELETE tanpa sesi -> 401; GET tetap boleh", async () => {
+    sesi.isi = null;
+    expect((await POST(minta("/api/barang", "POST", BARU))).status).toBe(401);
+    expect((await PUT(minta("/api/barang/12", "PUT", BARU), konteks(12))).status).toBe(401);
+    const hapus = await DELETE(minta("/api/barang/12", "DELETE"), konteks(12));
+    expect(hapus.status).toBe(401);
+    expect(await hapus.json()).toEqual({ pesan: "Harus masuk sebagai admin." });
+    expect((await GET(minta("/api/barang/12"), konteks(12))).status).toBe(200);
   });
 });

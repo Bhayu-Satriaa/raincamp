@@ -12,6 +12,15 @@ export function gagal(status, pesan, galat) {
 }
 
 /**
+ * Pastikan permintaan berasal dari admin yang sudah masuk.
+ * @param {() => Promise<object | null>} ambilSesi Fungsi pembaca sesi (dari lib/sesi.js)
+ * @returns {Promise<Response | null>} Respons 401 bila belum masuk, atau null bila boleh lanjut
+ */
+export async function wajibAdmin(ambilSesi) {
+  return (await ambilSesi()) ? null : gagal(401, "Harus masuk sebagai admin.");
+}
+
+/**
  * Baca body JSON dari request. Mengembalikan null bila body bukan JSON yang sah.
  * @param {Request} request Request masuk
  * @returns {Promise<any | null>} Isi body atau null

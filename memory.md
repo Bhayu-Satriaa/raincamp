@@ -94,6 +94,9 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 * **`modul/P10/` — Pertemuan 10: Data di Server dan Route Handler**
   * **Unit SKKNI:** `J.620100.019.02` (Menggunakan Library atau Komponen Pre-Existing).
   * **File:** `1-materi.pdf` (Satu sumber data server `data/barang.json`, Server Component async, `"use cache"` + `cacheTag` + `cacheLife` + `revalidateTag`, `generateMetadata` + `openGraph`, `app/icon.svg`, `next/image`, `next/font/local`, Route Handler `GET`/`POST`/`PUT`/`DELETE`, kode status HTTP `200`/`201`/`204`/`400`/`404`/`405`/`409`, keamanan harga transaksi server, `panggilApi`, dan pengujian Route Handler di lingkungan Node), `2-praktik-gambar-v3.pdf` (Persiapan `data:reset` & aset, Praktik A1–A4, Sprint B API barang & transaksi + 16 skenario `curl`, kunci lengkap, evaluasi C1–C5), serta `3-slide.pdf` (Slide presentasi 18 slide).
+* **`modul/P11/` — Pertemuan 11: Server Actions, Validasi Server, dan Rute Terproteksi**
+  * **Unit SKKNI:** `J.620100.019.02` (Menggunakan Library atau Komponen Pre-Existing) & `J.620100.017.02` (Mengimplementasikan Pemrograman Terstruktur).
+  * **File:** `1-materi.pdf` (Pemisahan publik vs `/admin`, Server Action `"use server"`, `useActionState` & `useFormStatus`, bug `<select defaultValue>` di React 19 & solusi `key={isian.kategori}`, `updateTag` vs `revalidatePath` vs `revalidateTag`, login cookie sesi JWT HS256 `jose` + `server-only` + `timingSafeEqual`, jebakan tanda `#` di `.env.local`, `proxy.js` pengganti `middleware.js` di Next.js 16, pertahanan berlapis 3 lapis, Suspense Cache Components untuk `cookies()` dan `usePathname()`, katalog publik hanya-baca, serta review keamanan dasar), `2-praktik-gambar-v4.pdf` (Persiapan `jose` & `server-only`, Praktik A1–A4, Sprint B 14 skenario uji + Tantangan rate limit & flash message, kunci lengkap, evaluasi C1–C5), serta `3-slide.pdf` (Slide presentasi 18 slide).
 
 ---
 
@@ -316,7 +319,32 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 14. Aset Statis & Dokumentasi
+## 14. Implementasi Pertemuan 11: Server Actions, Validasi Server, dan Rute Terproteksi (SELESAI)
+* **Panduan Sumber:** `modul/P11/1-materi.pdf`, `modul/P11/2-praktik-gambar-v4.pdf`, & `modul/P11/3-slide.pdf` (Unit SKKNI `J.620100.019.02` & `J.620100.017.02`).
+* **Environment, Paket, & Pustaka Sesi JWT (`inventaris-toko/`):**
+  * Terpasang: `jose` (penandatanganan & verifikasi JWT HS256 tanpa `next/headers`) dan `server-only` (penjaga modul khusus server).
+  * `.env.local` (diabaikan Git) & `.env.example` (dilacak Git lewat `!.env.example` di `.gitignore`): `SESSION_SECRET` acak 32-byte base64, `ADMIN_USERNAME=admin`, dan `ADMIN_PASSWORD="TokoMaju#2026"` (diapit tanda kutip ganda agar tidak terpotong oleh `#`).
+  * `lib/token.js`: `LAMA_SESI` (8 jam), `NAMA_COOKIE = "sesi"`, `buatToken`, dan `bacaToken`.
+  * `lib/sesi.js` (`import "server-only"`): `ambilSesi`, `simpanSesi` (`httpOnly: true`, `sameSite: "lax"`, `secure` di produksi, `maxAge: 8 jam`), `hapusSesi`, `cocokKredensial` (`timingSafeEqual` anti *timing attack*), `simpanPesanKilat` / `ambilPesanKilat` (*flash message*), dan `ambilIpPemohon`.
+  * `lib/batas-login.js` (*Tantangan Sprint*): Pembatas percobaan login gagal berbasis `Map` di memori server (`MAKS_PERCOBAAN_LOGIN = 5` per IP dalam jendela 10 menit).
+  * `lib/skema.js`, `lib/respons.js`, & `lib/toko.js`: Penambahan `skemaMasuk`, helper otorisasi Route Handler `wajibAdmin(ambilSesi)` (`401`), dan menu `{ href: "/admin", label: "Admin" }` (tetap menjaga `NAMA_TOKO = "Toko Daeng 24 Jam"`).
+* **Pertahanan Berlapis (3 Lapis), Server Actions, & Halaman Admin:**
+  * **Lapis 1 (`proxy.js`):** Proxy Next.js 16 (`matcher: ["/admin/:path*"]`) memeriksa token cookie sebelum halaman dirender dan mengalihkan (`307`) ke `/login?dari=<pathname>` bila belum masuk.
+  * **Lapis 2 (`app/admin/layout.js`):** Komponen async `PenjagaAdmin` di dalam `<Suspense>` memanggil `ambilSesi()`, menampilkan bar status `"Masuk sebagai admin"` berikon `ShieldCheck` dan form tombol `Keluar`.
+  * **Lapis 3 (`app/admin/aksi.js` & Route Handler `/api/barang*`):**
+    * Server Actions `"use server"`: `simpanBarang` (cek sesi $\rightarrow$ validasi ulang `skemaBarang` $\rightarrow$ cek duplikasi kode $\rightarrow$ simpan + *flash message* $\rightarrow$ `updateTag(TAG_BARANG)` $\rightarrow$ `redirect("/admin/barang")`), `hapusBarangAksi`, `masuk` (validasi `skemaMasuk`, *rate limit* IP, pesan umum tanpa membocorkan bagian yang salah, serta pencegahan *open redirect* `dari.startsWith("/admin")`), dan `keluar`.
+    * API `POST /api/barang`, `PUT /api/barang/[id]`, dan `DELETE /api/barang/[id]` memanggil `wajibAdmin(ambilSesi)` $\rightarrow$ `401` tanpa sesi (`GET` tetap publik).
+  * **Halaman & Komponen Admin:** `app/login/page.js` (`<Suspense>` + `FormMasuk.js`), `app/admin/page.js` (dasbor ringkasan), `app/admin/barang/page.js` (tabel urut kode + `PesanKilat.js` + `TombolHapus.js`), `app/admin/barang/baru/page.js`, `app/admin/barang/[id]/edit/page.js`, `FormBarangAdmin.js` (`useActionState` + `key={isian.kategori}` anti-reset `<select>` React 19), dan `TombolKirim.js` (`useFormStatus`).
+* **Katalog Publik Hanya-Baca & Suspense Navbar:**
+  * `app/barang/page.js` & `components/KatalogBarang.js`: Mengirim hanya kolom katalog publik dari Server Component ke Client Component untuk pencarian, filter, urut, dan paginasi dinamis (`perHalaman: 5`) tanpa tombol ubah/hapus. Komponen lama (`ManajemenBarang.js`, `FormBarang.js`, `HalamanBarang.js`) dihapus.
+  * `components/Navbar.js`: Membungkus `<DaftarMenu>` dengan `<Suspense fallback={<DaftarMenu Tautan={TautanPolos} />}>` agar kompatibel dengan Cache Components pada rute dinamis `/admin/barang/[id]/edit`.
+* **Pengujian Otomatis & Verifikasi Produksi:**
+  * `__tests__/token.test.js` (+8 test JWT `jose`), `__tests__/form-admin.test.jsx` (+3 test RTL & regresi `<select>`), `__tests__/aksi-admin.test.js` (+7 test C5 & tantangan *rate limit* / *open redirect*), dan `__tests__/api-barang.test.js` (+1 test proteksi `401`).
+  * **Verifikasi:** `npm run test:run` (13 berkas, **182 test lolos**), `npm run lint` (0 error/warning termasuk JSDoc), `npm run format:cek` lolos, `npm run build` Next.js 16.4.6 Turbopack lolos dengan `ƒ Proxy (Middleware)`, dan uji HTTP server produksi terverifikasi.
+
+---
+
+## 15. Aset Statis & Dokumentasi
 * **Folder `public/`**:
   * `foto.jpg`: Foto profil kandidat (digunakan pada `/cv`).
   * `deepseek-icon.svg`: Ikon paus DeepSeek vektor resolusi tajam (`#4D6BFE`).
@@ -330,7 +358,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 15. Konfigurasi Git & Riwayat Milestone
+## 16. Konfigurasi Git & Riwayat Milestone
 * **Branch Utama:** `main`.
 * **Remote Repository:** `https://github.com/Bhayu-Satriaa/raincamp`
 * **File `.gitignore`:** Mengabaikan `html-practice/` dan folder latihan internal `belajar-js/`.
@@ -345,6 +373,47 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
   * `e632def`: `feat(p8): selesaikan modul p08 - vitest, react testing library, 131 test, fix bug keranjang, jsdoc, prettier, dan tabel skenario uji`.
   * `9be438e`: `feat(p9): selesaikan modul p09 - app router, root layout, rute dinamis barang/[id], navlink, 145 test, dan dokumentasi`.
   * `75173e6`: `feat(p10): selesaikan modul p10 - satu sumber data server, cache & revalidateTag, route handler api barang & transaksi, font inter lokal, next/image, dan 159 test`.
+  * `1640d7e`: `feat(p10): tambahkan tantangan sprint /api/ringkasan, kueri ?urut=&halaman=, dan 4 test c5 (163 test)`.
 * **Workflow Push:** Setiap ada perubahan fungsional atau dokumentasi, lakukan build check (`npm run build`), commit dengan format semantik (`feat:`, `docs:`), dan push ke `origin main`.
 * **Pembuatan PDF:** Menggunakan Microsoft Edge headless via PowerShell:
   `Start-Process msedge -ArgumentList '--headless=new', '--print-to-pdf="<output.pdf>"', '--no-pdf-header-footer', '<file.html>' -Wait`
+
+---
+
+## 17. Proyek Pengayaan Mandiri: Mini-CRUD Mahasiswa (`D:\raincamp-simple-crud`)
+* **Lokasi Folder Proyek:** `D:\raincamp-simple-crud`
+* **Tujuan Belajar:** Mengasah pemahaman fundamental menghubungkan Next.js & React langsung ke database MySQL sungguhan (tanpa ORM abstrak) untuk operasi **Read, Create, Update, dan Delete (CRUD)** secara *Guided Hands-on* sebelum masuk Pertemuan 14 & sertifikasi BNSP.
+* **Lingkungan & Tech Stack:**
+  * **Framework:** Next.js (App Router, JavaScript `.js`, Tailwind CSS, ESLint, alias `@/*`).
+  * **Database Lokal:** MySQL di Laragon (`D:\laragon`, dikelola via HeidiSQL / phpMyAdmin).
+  * **Driver Database:** `mysql2` (`mysql2/promise` dengan *Connection Pool* & *Prepared Statement* `?` anti SQL Injection).
+  * **Perintah Setup Awal di `D:\raincamp-simple-crud`:**
+    ```powershell
+    npx create-next-app@latest . --js --tailwind --eslint --app --no-src-dir --import-alias "@/*"
+    npm install mysql2
+    ```
+* **Skema Database (`latihan_nextjs`) & Tabel (`mahasiswa`):**
+  ```sql
+  CREATE DATABASE IF NOT EXISTS latihan_nextjs;
+  USE latihan_nextjs;
+
+  CREATE TABLE mahasiswa (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nim VARCHAR(20) NOT NULL UNIQUE,
+    nama VARCHAR(100) NOT NULL,
+    prodi VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+  ```
+* **Arsitektur Berkas Mini-Project (Jembatan Laravel $\leftrightarrow$ Next.js):**
+  * `.env.local` $\rightarrow$ Kredensial `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (padanan `.env` Laravel).
+  * `lib/db.js` $\rightarrow$ Singleton `mysql.createPool(...)` agar koneksi efisien saat *hot-reload* `next dev` (padanan `config/database.php`).
+  * `app/api/mahasiswa/route.js` $\rightarrow$ `GET` (`SELECT * FROM mahasiswa ORDER BY id DESC`) & `POST` (`INSERT INTO mahasiswa ... VALUES (?, ?, ?)`).
+  * `app/api/mahasiswa/[id]/route.js` $\rightarrow$ `PUT` (`UPDATE mahasiswa SET ... WHERE id = ?`) & `DELETE` (`DELETE FROM mahasiswa WHERE id = ?`).
+  * `app/page.js` (atau `components/CrudMahasiswa.js`) $\rightarrow$ Satu halaman ringkas berisi Form Tambah/Edit (`nim`, `nama`, `prodi`) dan Tabel Data dengan tombol **Edit** & **Hapus**.
+* **Urutan Panduan Belajar (*Guided Hands-on* 5 Tahap):**
+  1. **Tahap 1 (Koneksi DB):** Buat database & tabel di Laragon MySQL, isi `.env.local`, dan buat `lib/db.js`.
+  2. **Tahap 2 (READ):** Buat `GET /api/mahasiswa` dan tampilkan daftar baris dari MySQL ke tabel React.
+  3. **Tahap 3 (CREATE):** Buat form input terkontrol dan `POST /api/mahasiswa` untuk menambah data baru ke MySQL.
+  4. **Tahap 4 (UPDATE):** Tambahkan state mode edit pada form dan `PUT /api/mahasiswa/[id]` untuk mengubah baris di MySQL.
+  5. **Tahap 5 (DELETE):** Tambahkan aksi hapus dan `DELETE /api/mahasiswa/[id]` untuk menghapus baris dari MySQL.

@@ -2,7 +2,8 @@ import { ambilSemuaBarang, simpanSemuaBarang } from "@/lib/repo-barang";
 import { tambahBarang } from "@/lib/barang";
 import { terapkanKueri } from "@/lib/kueri";
 import { skemaBarang, galatPerKolom } from "@/lib/skema";
-import { gagal, bacaJson } from "@/lib/respons";
+import { gagal, bacaJson, wajibAdmin } from "@/lib/respons";
+import { ambilSesi } from "@/lib/sesi";
 import { revalidateTag } from "next/cache";
 import { TAG_BARANG } from "@/lib/data-barang-server";
 
@@ -33,6 +34,9 @@ export async function GET(request) {
 
 // POST /api/barang  body: { kode, nama, kategori, harga, stok, satuan } -> 201 barang baru
 export async function POST(request) {
+  const tolak = await wajibAdmin(ambilSesi); // 401 bila belum masuk
+  if (tolak) return tolak;
+
   const isian = await bacaJson(request);
   if (!isian) return gagal(400, "Body harus berupa JSON.");
 

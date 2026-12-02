@@ -20,6 +20,12 @@ export const skemaBarang = z.object({
   satuan: z.string().trim().min(1, "Satuan wajib diisi."),
 });
 
+/** Skema form masuk admin. */
+export const skemaMasuk = z.object({
+  nama: z.string().trim().min(1, "Nama pengguna wajib diisi."),
+  sandi: z.string().min(1, "Kata sandi wajib diisi."),
+});
+
 export const METODE_BAYAR = ["tunai", "qris"];
 
 /**

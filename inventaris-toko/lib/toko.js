@@ -5,4 +5,5 @@ export const MENU = [
   { href: "/barang", label: "Barang" },
   { href: "/kasir", label: "Kasir" },
   { href: "/tentang", label: "Tentang" },
+  { href: "/admin", label: "Admin" },
 ];
