@@ -374,6 +374,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
   * `9be438e`: `feat(p9): selesaikan modul p09 - app router, root layout, rute dinamis barang/[id], navlink, 145 test, dan dokumentasi`.
   * `75173e6`: `feat(p10): selesaikan modul p10 - satu sumber data server, cache & revalidateTag, route handler api barang & transaksi, font inter lokal, next/image, dan 159 test`.
   * `1640d7e`: `feat(p10): tambahkan tantangan sprint /api/ringkasan, kueri ?urut=&halaman=, dan 4 test c5 (163 test)`.
+  * `089387b`: `feat(p11): selesaikan modul p11 - server actions, validasi zod di server, sesi jwt jose, proxy.js, rute admin terproteksi, tantangan sprint, dan 182 test`.
 * **Workflow Push:** Setiap ada perubahan fungsional atau dokumentasi, lakukan build check (`npm run build`), commit dengan format semantik (`feat:`, `docs:`), dan push ke `origin main`.
 * **Pembuatan PDF:** Menggunakan Microsoft Edge headless via PowerShell:
   `Start-Process msedge -ArgumentList '--headless=new', '--print-to-pdf="<output.pdf>"', '--no-pdf-header-footer', '<file.html>' -Wait`
