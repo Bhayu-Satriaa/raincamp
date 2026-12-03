@@ -1,4 +1,4 @@
-# Project Memory: Raincamp (Next.js 16+ & Tailwind CSS)
+# Project Memory: Raincamp (Next.js 16+, Tailwind CSS, & MySQL 8.0)
 
 Dokumen memori ini mencatat profil pengembang, arsitektur proyek, riwayat pengerjaan, dan preferensi teknis untuk referensi sesi berikutnya.
 
@@ -10,8 +10,10 @@ Dokumen memori ini mencatat profil pengembang, arsitektur proyek, riwayat penger
 * **Pendidikan:** D4 Teknik Rekayasa Perangkat Lunak (Politeknik Pertanian Negeri Samarinda), Alumni SMK Negeri 7 Samarinda (2025)
 * **Email:** bhayuusatriaa@gmail.com
 * **GitHub:** [https://github.com/Bhayu-Satriaa/raincamp](https://github.com/Bhayu-Satriaa/raincamp)
-* **Latar Belakang Keahlian:** Berpengalaman dengan sintaks PHP dan framework Laravel. Sedang mendalami ekosistem JavaScript modern (React 19, Next.js 16 App Router, dan Tailwind CSS).
-* **Preferensi Gaya Pengerjaan:** **Guided Hands-on Coding** — Asisten memandu langkah demi langkah (memberi tahu file apa yang harus dibuat, bagian mana yang perlu diubah/diisi, serta konsepnya) dan menunggu peserta mempraktikkan serta mengonfirmasi hasilnya sebelum lanjut ke praktik berikutnya.
+* **Latar Belakang Keahlian:** Berpengalaman dengan sintaks PHP dan framework Laravel. Sedang mendalami ekosistem JavaScript modern (React 19, Next.js 16 App Router, Tailwind CSS, dan integrasi MySQL 8.0).
+* **Preferensi Gaya Pengerjaan:**
+  * **Default — Guided Hands-on Coding:** Asisten memandu langkah demi langkah (memberi tahu file apa yang harus dibuat, bagian mana yang perlu diubah/diisi, serta konsepnya) dan menunggu peserta mempraktikkan serta mengonfirmasi hasilnya sebelum lanjut ke praktik berikutnya.
+  * **Mode Eksekusi Otonom (bila diminta):** Ketika peserta meminta eksekusi langsung (mis. *"kamu eksekusi..."* atau *"lanjutkan sampai modul selesai"*), asisten menuntaskan seluruh rangkaian modul secara mandiri dari awal sampai akhir (kode/SQL, verifikasi CLI/DB, unit test, `next build`, bukti portofolio, update `memory.md`, hingga *commit & push* ke `origin main`).
 
 ---
 
@@ -41,6 +43,11 @@ Dokumen memori ini mencatat profil pengembang, arsitektur proyek, riwayat penger
   * Proyek mengaktifkan `cacheComponents: true` dan `partialPrefetching: true`.
   * Komponen halaman yang membaca `searchParams` (runtime data) tidak kompatibel dengan `export const dynamic = "force-dynamic"`.
   * Solusi modern: Bungkus komponen pengakses `searchParams` di dalam boundary `<Suspense fallback={...}>` sehingga *shell* halaman tetap ter-prerender statis (`◐ Partial Prerender`) sementara bagian tabel di-*stream* secara dinamis.
+* **Jembatan Database (Laravel Migration/Eloquent vs SQL Murni MySQL 8.0):**
+  * Pola `DROP DATABASE IF EXISTS ...; CREATE DATABASE ... CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;` di pembuka `.sql` setara dengan `php artisan migrate:fresh --seed` untuk pengembangan lokal yang idempoten.
+  * Di MySQL 8.0 (`InnoDB`), tabel induk wajib dibuat sebelum tabel anak (`ERROR 1824`) dan tipe kolom *foreign key* wajib identik dengan *primary key* rujukan (`INT UNSIGNED` $\leftrightarrow$ `INT UNSIGNED`, jika berbeda memicu `ERROR 3780`).
+  * Nilai uang selalu memakai `DECIMAL(12,2)` (bukan `FLOAT`/`DOUBLE`); perlu diingat pada Pertemuan 14 bahwa driver Node.js `mysql2` mengembalikan kolom `DECIMAL` sebagai `string` (`"5000.00"`) secara bawaan agar tidak kehilangan ketelitian.
+  * Lokasi binary MySQL Laragon lokal: `D:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysql.exe` & `mysqldump.exe` (user `root` tanpa kata sandi di lokal).
 
 ---
 
@@ -360,6 +367,9 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 * **Dokumentasi Portofolio & Pengamanan Git:**
   * `docs/catatan-sql-p12.md` & `docs/bukti-unit-020-p12.png`: Ringkasan normalisasi 1NF–3NF, bukti keluaran & tangkapan layar `cek-inventaris.sql`, tabel log asli 10 skenario galat DDL/constraint (`1824`, `3780`, `1175`, `1062`, `1452`, `3819`, `1048`, `1451` kategori & barang, `1265`), bukti ekspor-impor `mysqldump` ke `uji_impor` (`27` baris `detail_transaksi`), kunci kuis C5, 5 query latihan mandiri C6, dan jawaban 12 Soal Latihan Konsep.
   * `.gitignore` & `.prettierignore`: Pengamanan `cadangan.sql` agar hasil `mysqldump` tidak ter-commit dan pengabaian folder `database/` pada Prettier.
+* **Kesiapan Pertemuan Berikutnya & Verifikasi:**
+  * Database `inventaris_toko` di Laragon MySQL 8.0.30 siap dipakai untuk **Pertemuan 13** (`LIKE`, `BETWEEN`, `GROUP BY`, `VIEW`, transaksi SQL, serta perbandingan `INNER JOIN` vs `LEFT JOIN` memanfaatkan kategori `Bumbu Dapur` `id = 5` yang sengaja belum memiliki barang) dan **Pertemuan 14** (migrasi `lib/repo-barang.js` ke MySQL dengan ID barang `1`–`12` yang persis sama dengan `data/barang-awal.json`).
+  * **Verifikasi:** `inventaris.sql` idempoten (62 baris), `cek-inventaris.sql` 0 anomali, `mysqldump` ke `uji_impor` = 27 baris detail, `npm run format:cek` lolos, `npm run lint` 0 warning/error, `npm run test:run` (**182 test lolos**), dan `npm run build` Next.js 16.4.6 Turbopack lolos bersih.
 
 ---
 
