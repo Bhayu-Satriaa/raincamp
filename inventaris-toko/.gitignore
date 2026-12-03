@@ -43,3 +43,7 @@ next-env.d.ts
 
 # data kerja server (dibuat otomatis dari barang-awal.json)
 /data/barang.json
+
+# cadangan hasil mysqldump (jangan di-commit bila berisi data pelanggan)
+cadangan.sql
+/database/cadangan.sql

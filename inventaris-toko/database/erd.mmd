@@ -1,0 +1,53 @@
+erDiagram
+    kategori ||--o{ barang : memiliki
+    barang ||--o{ detail_transaksi : "dijual di"
+    transaksi ||--|{ detail_transaksi : berisi
+    pelanggan |o--o{ transaksi : melakukan
+
+    kategori {
+        INT_UNSIGNED id PK
+        CHAR3 kode UK
+        VARCHAR50 nama UK
+        TEXT keterangan
+    }
+    barang {
+        INT_UNSIGNED id PK
+        VARCHAR10 kode UK
+        VARCHAR100 nama
+        INT_UNSIGNED kategori_id FK
+        DECIMAL12_2 harga
+        INT stok
+        VARCHAR20 satuan
+        TIMESTAMP dibuat_pada
+        TIMESTAMP diubah_pada
+    }
+    pelanggan {
+        INT_UNSIGNED id PK
+        VARCHAR10 kode UK
+        VARCHAR100 nama
+        VARCHAR15 telepon UK
+        VARCHAR100 email
+        VARCHAR200 alamat
+        DATE tanggal_daftar
+    }
+    transaksi {
+        INT_UNSIGNED id PK
+        VARCHAR20 nomor UK
+        DATETIME waktu
+        INT_UNSIGNED pelanggan_id FK
+        ENUM metode
+        DECIMAL12_2 subtotal
+        TINYINT_UNSIGNED persen_diskon
+        DECIMAL12_2 diskon
+        DECIMAL12_2 total
+        DECIMAL12_2 bayar
+        DECIMAL12_2 kembalian
+    }
+    detail_transaksi {
+        INT_UNSIGNED id PK
+        INT_UNSIGNED transaksi_id FK
+        INT_UNSIGNED barang_id FK
+        INT jumlah
+        DECIMAL12_2 harga
+        DECIMAL12_2 subtotal
+    }

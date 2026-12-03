@@ -97,6 +97,9 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 * **`modul/P11/` — Pertemuan 11: Server Actions, Validasi Server, dan Rute Terproteksi**
   * **Unit SKKNI:** `J.620100.019.02` (Menggunakan Library atau Komponen Pre-Existing) & `J.620100.017.02` (Mengimplementasikan Pemrograman Terstruktur).
   * **File:** `1-materi.pdf` (Pemisahan publik vs `/admin`, Server Action `"use server"`, `useActionState` & `useFormStatus`, bug `<select defaultValue>` di React 19 & solusi `key={isian.kategori}`, `updateTag` vs `revalidatePath` vs `revalidateTag`, login cookie sesi JWT HS256 `jose` + `server-only` + `timingSafeEqual`, jebakan tanda `#` di `.env.local`, `proxy.js` pengganti `middleware.js` di Next.js 16, pertahanan berlapis 3 lapis, Suspense Cache Components untuk `cookies()` dan `usePathname()`, katalog publik hanya-baca, serta review keamanan dasar), `2-praktik-gambar-v4.pdf` (Persiapan `jose` & `server-only`, Praktik A1–A4, Sprint B 14 skenario uji + Tantangan rate limit & flash message, kunci lengkap, evaluasi C1–C5), serta `3-slide.pdf` (Slide presentasi 18 slide).
+* **`modul/P12/` — Pertemuan 12: MySQL dan SQL Dasar**
+  * **Unit SKKNI:** `J.620100.020.02` (Menggunakan SQL).
+  * **File:** `1-materi.pdf` (Alasan migrasi JSON ke database relasional, tabel/PK/FK/surrogate key, pemilihan tipe data MySQL `DECIMAL`/`VARCHAR`/`INT UNSIGNED`/`ENUM`, ERD notasi *crow's foot* 5 tabel, normalisasi praktis 1NF–3NF & pengecualian harga historis struk, DDL/DML aman dengan `SQL_SAFE_UPDATES`, galeri galat constraint MySQL 8 vs MariaDB, terjemahan kalimat ke `SELECT`, serta ekspor/impor `mysqldump`), `2-praktik.pdf` (Praktik terpandu A1–A4, Proyek B 5 tabel + 62 baris data contoh + 13 langkah uji + Tantangan `pemasok` & `CHECK subtotal`, kunci lengkap `inventaris.sql` / `latihan-ddl-dml.sql` / `cek-inventaris.sql` / `query-dasar.sql` Q1–Q12, serta evaluasi C1–C6), dan `3-slide.pdf` (Slide presentasi 19 slide).
 
 ---
 
@@ -344,7 +347,23 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 15. Aset Statis & Dokumentasi
+## 15. Implementasi Pertemuan 12: MySQL dan SQL Dasar (SELESAI)
+* **Panduan Sumber:** `modul/P12/1-materi.pdf`, `modul/P12/2-praktik.pdf`, & `modul/P12/3-slide.pdf` (Unit SKKNI `J.620100.020.02` — Menggunakan SQL).
+* **Lingkungan Database Lokal:** Laragon MySQL `8.0.30` (`D:\laragon\bin\mysql\mysql-8.0.30-winx64`, database `inventaris_toko` ber-charset `utf8mb4_unicode_ci`). Kode aplikasi Next.js belum diubah pada P12 (migrasi `lib/repo-barang.js` dijadwalkan pada Pertemuan 14).
+* **ERD & Skrip SQL (`inventaris-toko/database/`):**
+  * `database/erd.mmd` & `database/erd.svg`: Diagram ERD 5 tabel hasil normalisasi 3NF dengan notasi kaki gagak (*crow's foot*), penanda `PK`/`FK`/`UQ`, garis putus-putus relasi opsional `pelanggan` $\rightarrow$ `transaksi`, dan tabel penghubung `detail_transaksi`.
+  * `database/inventaris.sql`: Skrip idempoten (`DROP DATABASE IF EXISTS inventaris_toko`) pembentuk 5 tabel `InnoDB` berurutan (`kategori`, `barang`, `pelanggan`, `transaksi`, `detail_transaksi`), 20 definisi constraint (`PK`, `UNIQUE`, `FOREIGN KEY` dengan `RESTRICT`/`CASCADE`/`SET NULL`, serta `CHECK` `harga > 0`, `stok >= 0`, `bayar >= total`, `jumlah > 0`), dan **62 baris data contoh resmi** (`5 kategori` termasuk `Bumbu Dapur` tanpa barang, `12 barang` identik `data/barang-awal.json`, `8 pelanggan`, `10 transaksi`, `27 detail_transaksi`).
+  * `database/latihan-ddl-dml.sql`: Skrip praktik Sesi A3 (`ALTER TABLE` tambah/ubah/ganti nama/hapus kolom, `INSERT` + `LAST_INSERT_ID() = 13`, `UPDATE` rumus stok, `DELETE`, dan proteksi `SET SQL_SAFE_UPDATES = 1` $\rightarrow$ `ERROR 1175`).
+  * `database/cek-inventaris.sql`: Pemeriksaan 5 bagian (jumlah baris `5/12/8/10/27`, 3 pengecekan integritas struk `HARUS KOSONG` = 0 baris anomali, serta daftar 20 constraint di `information_schema.TABLE_CONSTRAINTS`).
+  * `database/query-dasar.sql`: Terjemahan 12 kalimat kebutuhan toko menjadi query `SELECT` dasar (`Q1`–`Q12`), terverifikasi 100% identik dengan keluaran kunci modul.
+  * `database/tantangan-siap.sql` & `database/erd-tantangan.svg` (*Tantangan Kategori Siap*): Skrip aditif pembuat tabel `pemasok` (3 baris) + kolom `barang.pemasok_id` (`ON DELETE SET NULL`), diagram SVG ERD 6 tabel, serta constraint `ck_detail_subtotal CHECK (subtotal = harga * jumlah)` (teruji menolak salah hitung dengan `ERROR 3819`).
+* **Dokumentasi Portofolio & Pengamanan Git:**
+  * `docs/catatan-sql-p12.md` & `docs/bukti-unit-020-p12.png`: Ringkasan normalisasi 1NF–3NF, bukti keluaran & tangkapan layar `cek-inventaris.sql`, tabel log asli 10 skenario galat DDL/constraint (`1824`, `3780`, `1175`, `1062`, `1452`, `3819`, `1048`, `1451` kategori & barang, `1265`), bukti ekspor-impor `mysqldump` ke `uji_impor` (`27` baris `detail_transaksi`), kunci kuis C5, 5 query latihan mandiri C6, dan jawaban 12 Soal Latihan Konsep.
+  * `.gitignore` & `.prettierignore`: Pengamanan `cadangan.sql` agar hasil `mysqldump` tidak ter-commit dan pengabaian folder `database/` pada Prettier.
+
+---
+
+## 16. Aset Statis & Dokumentasi
 * **Folder `public/`**:
   * `foto.jpg`: Foto profil kandidat (digunakan pada `/cv`).
   * `deepseek-icon.svg`: Ikon paus DeepSeek vektor resolusi tajam (`#4D6BFE`).
@@ -358,7 +377,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 16. Konfigurasi Git & Riwayat Milestone
+## 17. Konfigurasi Git & Riwayat Milestone
 * **Branch Utama:** `main`.
 * **Remote Repository:** `https://github.com/Bhayu-Satriaa/raincamp`
 * **File `.gitignore`:** Mengabaikan `html-practice/` dan folder latihan internal `belajar-js/`.
@@ -381,7 +400,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 17. Proyek Pengayaan Mandiri: Mini-CRUD Mahasiswa (`D:\raincamp-simple-crud`)
+## 18. Proyek Pengayaan Mandiri: Mini-CRUD Mahasiswa (`D:\raincamp-simple-crud`)
 * **Lokasi Folder Proyek:** `D:\raincamp-simple-crud`
 * **Tujuan Belajar:** Mengasah pemahaman fundamental menghubungkan Next.js & React langsung ke database MySQL sungguhan (tanpa ORM abstrak) untuk operasi **Read, Create, Update, dan Delete (CRUD)** secara *Guided Hands-on* sebelum masuk Pertemuan 14 & sertifikasi BNSP.
 * **Lingkungan & Tech Stack:**

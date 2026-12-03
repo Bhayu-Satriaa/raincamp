@@ -1,0 +1,315 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 740" width="1180" height="740" font-family="Inter, Segoe UI, system-ui, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #f5f4ee; }
+      .title { font-size: 20px; font-weight: 700; fill: #112529; }
+      .subtitle { font-size: 12px; font-weight: 600; fill: #0f766e; letter-spacing: 0.08em; }
+      .tbl-box { fill: #ffffff; stroke: #112529; stroke-width: 1.6; rx: 8; }
+      .tbl-box-new { fill: #ffffff; stroke: #0f766e; stroke-width: 2; rx: 8; }
+      .tbl-hdr { fill: #112529; }
+      .tbl-hdr-new { fill: #0f766e; }
+      .tbl-name { font-size: 15px; font-weight: 700; fill: #ffffff; }
+      .row-line { stroke: #e5e7eb; stroke-width: 1; }
+      .badge-pk { font-size: 10.5px; font-weight: 700; fill: #c2410c; font-family: Consolas, monospace; }
+      .badge-fk { font-size: 10.5px; font-weight: 700; fill: #0f766e; font-family: Consolas, monospace; }
+      .badge-uq { font-size: 10.5px; font-weight: 600; fill: #64748b; font-family: Consolas, monospace; }
+      .col-name { font-size: 12.5px; font-weight: 500; fill: #1e293b; font-family: Consolas, monospace; }
+      .col-type { font-size: 11px; fill: #64748b; font-family: Consolas, monospace; text-anchor: end; }
+      .rel-line { fill: none; stroke: #0f766e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .rel-dash { fill: none; stroke: #0f766e; stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: round; }
+      .rel-circle { fill: #f5f4ee; stroke: #0f766e; stroke-width: 2; }
+      .rel-label { font-size: 12px; font-style: italic; fill: #0f766e; font-weight: 600; }
+      .leg-title { font-size: 12px; font-weight: 700; fill: #112529; }
+      .leg-text { font-size: 11.5px; fill: #334155; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" x="0" y="0" width="1180" height="740" rx="14" />
+  <text class="subtitle" x="36" y="34">ERD TANTANGAN SIAP · INVENTARIS_TOKO (6 TABEL)</text>
+  <text class="title" x="36" y="58">Enam Tabel Relasional dengan Entitas Pemasok</text>
+
+  <!-- ==================== RELATIONSHIPS (CROW'S FOOT) ==================== -->
+
+  <!-- 1. kategori (1,1) -> barang (0,N) : memiliki -->
+  <path class="rel-line" d="M 310 138 L 362 138 L 362 204 L 415 204" />
+  <line class="rel-line" x1="320" y1="130" x2="320" y2="146" />
+  <line class="rel-line" x1="327" y1="130" x2="327" y2="146" />
+  <circle class="rel-circle" cx="394" cy="204" r="5" />
+  <line class="rel-line" x1="401" y1="204" x2="415" y2="195" />
+  <line class="rel-line" x1="401" y1="204" x2="415" y2="204" />
+  <line class="rel-line" x1="401" y1="204" x2="415" y2="213" />
+  <text class="rel-label" x="334" y="128">memiliki</text>
+
+  <!-- 2. pemasok (0,1) -> barang (0,N) : memasok (opsional / dashed) -->
+  <path class="rel-dash" d="M 310 326 L 362 326 L 362 232 L 415 232" />
+  <line class="rel-line" x1="319" y1="318" x2="319" y2="334" />
+  <circle class="rel-circle" cx="330" cy="326" r="5" />
+  <circle class="rel-circle" cx="394" cy="232" r="5" />
+  <line class="rel-line" x1="401" y1="232" x2="415" y2="223" />
+  <line class="rel-line" x1="401" y1="232" x2="415" y2="232" />
+  <line class="rel-line" x1="401" y1="232" x2="415" y2="241" />
+  <text class="rel-label" x="334" y="346">memasok</text>
+
+  <!-- 3. barang (1,1) -> detail_transaksi (0,N) : dijual di -->
+  <path class="rel-line" d="M 735 120 L 785 120 L 785 176 L 835 176" />
+  <line class="rel-line" x1="745" y1="112" x2="745" y2="128" />
+  <line class="rel-line" x1="752" y1="112" x2="752" y2="128" />
+  <circle class="rel-circle" cx="814" cy="176" r="5" />
+  <line class="rel-line" x1="821" y1="176" x2="835" y2="167" />
+  <line class="rel-line" x1="821" y1="176" x2="835" y2="176" />
+  <line class="rel-line" x1="821" y1="176" x2="835" y2="185" />
+  <text class="rel-label" x="760" y="108">dijual di</text>
+
+  <!-- 4. transaksi (1,1) -> detail_transaksi (1,N) : berisi -->
+  <path class="rel-line" d="M 990 346 L 990 266" />
+  <line class="rel-line" x1="982" y1="336" x2="998" y2="336" />
+  <line class="rel-line" x1="982" y1="329" x2="998" y2="329" />
+  <line class="rel-line" x1="982" y1="283" x2="998" y2="283" />
+  <line class="rel-line" x1="990" y1="280" x2="981" y2="266" />
+  <line class="rel-line" x1="990" y1="280" x2="999" y2="266" />
+  <text class="rel-label" x="1004" y="312">berisi</text>
+
+  <!-- 5. pelanggan (0,1) -> transaksi (0,N) : melakukan (opsional / dashed) -->
+  <path class="rel-dash" d="M 735 484 L 785 484 L 785 482 L 835 482" />
+  <line class="rel-line" x1="744" y1="476" x2="744" y2="492" />
+  <circle class="rel-circle" cx="755" cy="484" r="5" />
+  <circle class="rel-circle" cx="814" cy="482" r="5" />
+  <line class="rel-line" x1="821" y1="482" x2="835" y2="473" />
+  <line class="rel-line" x1="821" y1="482" x2="835" y2="482" />
+  <line class="rel-line" x1="821" y1="482" x2="835" y2="491" />
+  <text class="rel-label" x="752" y="468">melakukan</text>
+
+  <!-- ==================== TABLE 1: KATEGORI ==================== -->
+  <g transform="translate(36, 84)">
+    <rect class="tbl-box" x="0" y="0" width="274" height="154" rx="8" />
+    <path class="tbl-hdr" d="M 0 8 Q 0 0 8 0 L 266 0 Q 274 0 274 8 L 274 36 L 0 36 Z" />
+    <text class="tbl-name" x="14" y="24">kategori</text>
+
+    <text class="badge-pk" x="12" y="57">PK</text>
+    <text class="col-name" x="44" y="57">id</text>
+    <text class="col-type" x="262" y="57">INT UNSIGNED</text>
+    <line class="row-line" x1="0" y1="65" x2="274" y2="65" />
+
+    <text class="badge-uq" x="12" y="85">UQ</text>
+    <text class="col-name" x="44" y="85">kode</text>
+    <text class="col-type" x="262" y="85">CHAR(3)</text>
+    <line class="row-line" x1="0" y1="93" x2="274" y2="93" />
+
+    <text class="badge-uq" x="12" y="113">UQ</text>
+    <text class="col-name" x="44" y="113">nama</text>
+    <text class="col-type" x="262" y="113">VARCHAR(50)</text>
+    <line class="row-line" x1="0" y1="121" x2="274" y2="121" />
+
+    <text class="col-name" x="44" y="141">keterangan</text>
+    <text class="col-type" x="262" y="141">TEXT</text>
+  </g>
+
+  <!-- ==================== TABLE 6: PEMASOK (TANTANGAN) ==================== -->
+  <g transform="translate(36, 272)">
+    <rect class="tbl-box-new" x="0" y="0" width="274" height="154" rx="8" />
+    <path class="tbl-hdr-new" d="M 0 8 Q 0 0 8 0 L 266 0 Q 274 0 274 8 L 274 36 L 0 36 Z" />
+    <text class="tbl-name" x="14" y="24">pemasok (tantangan)</text>
+
+    <text class="badge-pk" x="12" y="57">PK</text>
+    <text class="col-name" x="44" y="57">id</text>
+    <text class="col-type" x="262" y="57">INT UNSIGNED</text>
+    <line class="row-line" x1="0" y1="65" x2="274" y2="65" />
+
+    <text class="badge-uq" x="12" y="85">UQ</text>
+    <text class="col-name" x="44" y="85">kode</text>
+    <text class="col-type" x="262" y="85">VARCHAR(10)</text>
+    <line class="row-line" x1="0" y1="93" x2="274" y2="93" />
+
+    <text class="col-name" x="44" y="113">nama</text>
+    <text class="col-type" x="262" y="113">VARCHAR(100)</text>
+    <line class="row-line" x1="0" y1="121" x2="274" y2="121" />
+
+    <text class="badge-uq" x="12" y="141">UQ</text>
+    <text class="col-name" x="44" y="141">telepon</text>
+    <text class="col-type" x="262" y="141">VARCHAR(15)</text>
+  </g>
+
+  <!-- ==================== TABLE 2: BARANG ==================== -->
+  <g transform="translate(415, 66)">
+    <rect class="tbl-box" x="0" y="0" width="320" height="322" rx="8" />
+    <path class="tbl-hdr" d="M 0 8 Q 0 0 8 0 L 312 0 Q 320 0 320 8 L 320 36 L 0 36 Z" />
+    <text class="tbl-name" x="14" y="24">barang</text>
+
+    <text class="badge-pk" x="12" y="57">PK</text>
+    <text class="col-name" x="44" y="57">id</text>
+    <text class="col-type" x="308" y="57">INT UNSIGNED</text>
+    <line class="row-line" x1="0" y1="65" x2="320" y2="65" />
+
+    <text class="badge-uq" x="12" y="85">UQ</text>
+    <text class="col-name" x="44" y="85">kode</text>
+    <text class="col-type" x="308" y="85">VARCHAR(10)</text>
+    <line class="row-line" x1="0" y1="93" x2="320" y2="93" />
+
+    <text class="col-name" x="44" y="113">nama</text>
+    <text class="col-type" x="308" y="113">VARCHAR(100)</text>
+    <line class="row-line" x1="0" y1="121" x2="320" y2="121" />
+
+    <text class="badge-fk" x="12" y="141">FK</text>
+    <text class="col-name" x="44" y="141">kategori_id</text>
+    <text class="col-type" x="308" y="141">INT UNSIGNED</text>
+    <line class="row-line" x1="0" y1="149" x2="320" y2="149" />
+
+    <text class="badge-fk" x="12" y="169">FK</text>
+    <text class="col-name" x="44" y="169">pemasok_id</text>
+    <text class="col-type" x="308" y="169">INT UNSIGNED NULL</text>
+    <line class="row-line" x1="0" y1="177" x2="320" y2="177" />
+
+    <text class="col-name" x="44" y="197">harga</text>
+    <text class="col-type" x="308" y="197">DECIMAL(12,2)</text>
+    <line class="row-line" x1="0" y1="205" x2="320" y2="205" />
+
+    <text class="col-name" x="44" y="225">stok</text>
+    <text class="col-type" x="308" y="225">INT</text>
+    <line class="row-line" x1="0" y1="233" x2="320" y2="233" />
+
+    <text class="col-name" x="44" y="253">satuan</text>
+    <text class="col-type" x="308" y="253">VARCHAR(20)</text>
+    <line class="row-line" x1="0" y1="261" x2="320" y2="261" />
+
+    <text class="col-name" x="44" y="281">dibuat_pada</text>
+    <text class="col-type" x="308" y="281">TIMESTAMP</text>
+    <line class="row-line" x1="0" y1="289" x2="320" y2="289" />
+
+    <text class="col-name" x="44" y="309">diubah_pada</text>
+    <text class="col-type" x="308" y="309">TIMESTAMP</text>
+  </g>
+
+  <!-- ==================== TABLE 3: DETAIL_TRANSAKSI ==================== -->
+  <g transform="translate(835, 56)">
+    <rect class="tbl-box" x="0" y="0" width="310" height="210" rx="8" />
+    <path class="tbl-hdr" d="M 0 8 Q 0 0 8 0 L 302 0 Q 310 0 310 8 L 310 36 L 0 36 Z" />
+    <text class="tbl-name" x="14" y="24">detail_transaksi</text>
+
+    <text class="badge-pk" x="10" y="57">PK</text>
+    <text class="col-name" x="48" y="57">id</text>
+    <text class="col-type" x="298" y="57">INT UNSIGNED</text>
+    <line class="row-line" x1="0" y1="65" x2="310" y2="65" />
+
+    <text class="badge-fk" x="10" y="85">FK,UQ</text>
+    <text class="col-name" x="48" y="85">transaksi_id</text>
+    <text class="col-type" x="298" y="85">INT UNSIGNED</text>
+    <line class="row-line" x1="0" y1="93" x2="310" y2="93" />
+
+    <text class="badge-fk" x="10" y="113">FK,UQ</text>
+    <text class="col-name" x="48" y="113">barang_id</text>
+    <text class="col-type" x="298" y="113">INT UNSIGNED</text>
+    <line class="row-line" x1="0" y1="121" x2="310" y2="121" />
+
+    <text class="col-name" x="48" y="141">jumlah</text>
+    <text class="col-type" x="298" y="141">INT</text>
+    <line class="row-line" x1="0" y1="149" x2="310" y2="149" />
+
+    <text class="col-name" x="48" y="169">harga</text>
+    <text class="col-type" x="298" y="169">DECIMAL(12,2)</text>
+    <line class="row-line" x1="0" y1="177" x2="310" y2="177" />
+
+    <text class="col-name" x="48" y="197">subtotal</text>
+    <text class="col-type" x="298" y="197">DECIMAL(12,2) CHECK</text>
+  </g>
+
+  <!-- ==================== TABLE 4: PELANGGAN ==================== -->
+  <g transform="translate(415, 430)">
+    <rect class="tbl-box" x="0" y="0" width="320" height="238" rx="8" />
+    <path class="tbl-hdr" d="M 0 8 Q 0 0 8 0 L 312 0 Q 320 0 320 8 L 320 36 L 0 36 Z" />
+    <text class="tbl-name" x="14" y="24">pelanggan</text>
+
+    <text class="badge-pk" x="12" y="57">PK</text>
+    <text class="col-name" x="44" y="57">id</text>
+    <text class="col-type" x="308" y="57">INT UNSIGNED</text>
+    <line class="row-line" x1="0" y1="65" x2="320" y2="65" />
+
+    <text class="badge-uq" x="12" y="85">UQ</text>
+    <text class="col-name" x="44" y="85">kode</text>
+    <text class="col-type" x="308" y="85">VARCHAR(10)</text>
+    <line class="row-line" x1="0" y1="93" x2="320" y2="93" />
+
+    <text class="col-name" x="44" y="113">nama</text>
+    <text class="col-type" x="308" y="113">VARCHAR(100)</text>
+    <line class="row-line" x1="0" y1="121" x2="320" y2="121" />
+
+    <text class="badge-uq" x="12" y="141">UQ</text>
+    <text class="col-name" x="44" y="141">telepon</text>
+    <text class="col-type" x="308" y="141">VARCHAR(15)</text>
+    <line class="row-line" x1="0" y1="149" x2="320" y2="149" />
+
+    <text class="col-name" x="44" y="169">email</text>
+    <text class="col-type" x="308" y="169">VARCHAR(100) NULL</text>
+    <line class="row-line" x1="0" y1="177" x2="320" y2="177" />
+
+    <text class="col-name" x="44" y="197">alamat</text>
+    <text class="col-type" x="308" y="197">VARCHAR(200) NULL</text>
+    <line class="row-line" x1="0" y1="205" x2="320" y2="205" />
+
+    <text class="col-name" x="44" y="225">tanggal_daftar</text>
+    <text class="col-type" x="308" y="225">DATE</text>
+  </g>
+
+  <!-- ==================== TABLE 5: TRANSAKSI ==================== -->
+  <g transform="translate(835, 346)">
+    <rect class="tbl-box" x="0" y="0" width="310" height="350" rx="8" />
+    <path class="tbl-hdr" d="M 0 8 Q 0 0 8 0 L 302 0 Q 310 0 310 8 L 310 36 L 0 36 Z" />
+    <text class="tbl-name" x="14" y="24">transaksi</text>
+
+    <text class="badge-pk" x="12" y="57">PK</text>
+    <text class="col-name" x="44" y="57">id</text>
+    <text class="col-type" x="298" y="57">INT UNSIGNED</text>
+    <line class="row-line" x1="0" y1="65" x2="310" y2="65" />
+
+    <text class="badge-uq" x="12" y="85">UQ</text>
+    <text class="col-name" x="44" y="85">nomor</text>
+    <text class="col-type" x="298" y="85">VARCHAR(20)</text>
+    <line class="row-line" x1="0" y1="93" x2="310" y2="93" />
+
+    <text class="col-name" x="44" y="113">waktu</text>
+    <text class="col-type" x="298" y="113">DATETIME</text>
+    <line class="row-line" x1="0" y1="121" x2="310" y2="121" />
+
+    <text class="badge-fk" x="12" y="141">FK</text>
+    <text class="col-name" x="44" y="141">pelanggan_id</text>
+    <text class="col-type" x="298" y="141">INT UNSIGNED NULL</text>
+    <line class="row-line" x1="0" y1="149" x2="310" y2="149" />
+
+    <text class="col-name" x="44" y="169">metode</text>
+    <text class="col-type" x="298" y="169">ENUM('tunai','qris')</text>
+    <line class="row-line" x1="0" y1="177" x2="310" y2="177" />
+
+    <text class="col-name" x="44" y="197">subtotal</text>
+    <text class="col-type" x="298" y="197">DECIMAL(12,2)</text>
+    <line class="row-line" x1="0" y1="205" x2="310" y2="205" />
+
+    <text class="col-name" x="44" y="225">persen_diskon</text>
+    <text class="col-type" x="298" y="225">TINYINT UNSIGNED</text>
+    <line class="row-line" x1="0" y1="233" x2="310" y2="233" />
+
+    <text class="col-name" x="44" y="253">diskon</text>
+    <text class="col-type" x="298" y="253">DECIMAL(12,2)</text>
+    <line class="row-line" x1="0" y1="261" x2="310" y2="261" />
+
+    <text class="col-name" x="44" y="281">total</text>
+    <text class="col-type" x="298" y="281">DECIMAL(12,2)</text>
+    <line class="row-line" x1="0" y1="289" x2="310" y2="289" />
+
+    <text class="col-name" x="44" y="309">bayar</text>
+    <text class="col-type" x="298" y="309">DECIMAL(12,2)</text>
+    <line class="row-line" x1="0" y1="317" x2="310" y2="317" />
+
+    <text class="col-name" x="44" y="337">kembalian</text>
+    <text class="col-type" x="298" y="337">DECIMAL(12,2)</text>
+  </g>
+
+  <!-- ==================== LEGEND ==================== -->
+  <g transform="translate(36, 466)">
+    <rect fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" x="0" y="0" width="335" height="148" rx="8" />
+    <text class="leg-title" x="16" y="26">Keterangan Notasi Kaki Gagak (Crow's Foot)</text>
+    <text class="leg-text" x="16" y="50"><tspan font-weight="700" fill="#c2410c">PK</tspan> Primary Key · <tspan font-weight="700" fill="#0f766e">FK</tspan> Foreign Key · <tspan font-weight="700" fill="#64748b">UQ</tspan> Unique</text>
+    <text class="leg-text" x="16" y="74">||  Tepat satu · o&lt; Nol atau banyak · |&lt; Satu atau banyak</text>
+    <text class="leg-text" x="16" y="98">Garis putus + lingkaran = relasi opsional (NULL)</text>
+    <text class="leg-text" x="16" y="122">Hijau = pengayaan Tantangan Siap (pemasok)</text>
+  </g>
+</svg>
