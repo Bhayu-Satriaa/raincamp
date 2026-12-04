@@ -107,6 +107,9 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 * **`modul/P12/` — Pertemuan 12: MySQL dan SQL Dasar**
   * **Unit SKKNI:** `J.620100.020.02` (Menggunakan SQL).
   * **File:** `1-materi.pdf` (Alasan migrasi JSON ke database relasional, tabel/PK/FK/surrogate key, pemilihan tipe data MySQL `DECIMAL`/`VARCHAR`/`INT UNSIGNED`/`ENUM`, ERD notasi *crow's foot* 5 tabel, normalisasi praktis 1NF–3NF & pengecualian harga historis struk, DDL/DML aman dengan `SQL_SAFE_UPDATES`, galeri galat constraint MySQL 8 vs MariaDB, terjemahan kalimat ke `SELECT`, serta ekspor/impor `mysqldump`), `2-praktik.pdf` (Praktik terpandu A1–A4, Proyek B 5 tabel + 62 baris data contoh + 13 langkah uji + Tantangan `pemasok` & `CHECK subtotal`, kunci lengkap `inventaris.sql` / `latihan-ddl-dml.sql` / `cek-inventaris.sql` / `query-dasar.sql` Q1–Q12, serta evaluasi C1–C6), dan `3-slide.pdf` (Slide presentasi 19 slide).
+* **`modul/P13/` — Pertemuan 13: SQL Lanjutan (Laporan, JOIN, Subquery, VIEW, Index, & Transaksi Database)**
+  * **Unit SKKNI:** `J.620100.020.02` (Menggunakan SQL).
+  * **File:** `1-materi.docx` (Penyaringan `BETWEEN`/`IN`/`LIKE`, pagination `LIMIT ... OFFSET`, agregasi, urutan kerja `FROM`–`WHERE`–`GROUP BY`–`HAVING`, `INNER JOIN` vs `LEFT JOIN` & anti-join, subquery skalar/`NOT EXISTS`/berkorelasi & jebakan `NOT IN` + `NULL`, `VIEW`, `INDEX` & `EXPLAIN`, transaksi `START TRANSACTION`/`COMMIT`/`ROLLBACK` & penjaga `ROW_COUNT()`, 10 kasus debugging, serta pemetaan query ke halaman P15–P16) dan `2-praktik (1).docx` (Praktik terpandu A1–A5, Proyek B 20 query `laporan.sql` + Tantangan `L21`–`L22` & index `L13`, kunci lengkap `laporan.sql` / `objek.sql` / `transaksi-penjualan.sql` / `debug-query.sql` / `soal-asesmen.sql`, serta evaluasi C1–C7).
 
 ---
 
@@ -373,7 +376,24 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 16. Aset Statis & Dokumentasi
+## 16. Implementasi Pertemuan 13: SQL Lanjutan — Laporan, JOIN, Subquery, VIEW, Index, & Transaksi (SELESAI)
+* **Panduan Sumber:** `modul/P13/1-materi.docx` & `modul/P13/2-praktik (1).docx` (Unit SKKNI `J.620100.020.02` — Menggunakan SQL).
+* **Metode & Preferensi Terminal Peserta:**
+  * Dikerjakan secara **Guided Hands-on Coding** menggunakan **Terminal Laragon (`mysql -h 127.0.0.1 -u root inventaris_toko`)** dengan penyajian syntax SQL 1 baris (1 perintah = 1 *screenshot*) dan pembersih layar `system cls;`.
+* **Skrip SQL Lanjutan (`inventaris-toko/database/`):**
+  * `database/laporan.sql`: Lengkap **20 query laporan (`L01`–`L20`)** dalam 4 kelompok (penyaringan & pagination `BETWEEN`/`IN`/`LIKE`/`LIMIT ... OFFSET`, agregasi `COUNT`/`SUM`/`MIN`/`MAX`/`AVG`/`GROUP BY`/`HAVING`, `INNER JOIN`/`LEFT JOIN`/anti-join/`COALESCE`, serta subquery skalar/`NOT EXISTS`/berkorelasi) lengkap dengan komentar 3 bagian (pertanyaan, teknik, halaman pemakai P15–P16).
+  * `database/objek.sql`: Pembuatan `VIEW v_barang_lengkap` & `v_penjualan_harian`, index `idx_barang_nama` & `idx_transaksi_waktu`, serta uji perbandingan 3 rencana `EXPLAIN` (`const`, `range`, `ALL`).
+  * `database/transaksi-penjualan.sql`: Pengujian 4 skenario transaksi penjualan (`COMMIT` atomik berhasil, `ROLLBACK` saat `ERROR 3819` `ck_barang_stok`, bahaya *autocommit* struk yatim `TRX-20261118-003`, serta pola penjaga `WHERE stok >= jumlah` + `ROW_COUNT()`).
+  * `database/debug-query.sql` & `database/soal-asesmen.sql`: 10 kasus debugging query bermasalah (`D01`–`D10`) dan 6 soal mandiri gaya asesmen (`S1`–`S6`, termasuk `VIEW v_stok_menipis` & transaksi penjualan Dewi Lestari).
+  * `database/tantangan-p13.sql` (*Tantangan Kategori Siap*): `L21` penjualan mingguan per pelanggan (`YEARWEEK(waktu, 1)`), `L22` persentase kontribusi kategori terhadap pendapatan kotor (total genap `100%` termasuk `Bumbu Dapur` `0.00%`), serta *covering index* `idx_transaksi_riwayat` untuk `L13` yang terbukti menghilangkan `Using filesort` (`type = index`, `Extra = Using index`).
+* **Dokumentasi Portofolio & Kesiapan Pertemuan 14:**
+  * `docs/catatan-sql-p13.md`: Dokumentasi pemetaan `L01`–`L20` ke halaman P15–P16 (C3), perbandingan `EXPLAIN`, log 4 skenario transaksi, analisis `D01`–`D10` (C2), hasil `S1`–`S6` (C4), bukti keluaran tantangan `L21`–`L22` & index `L13`, serta kunci kuis C6.
+  * Database `inventaris_toko` telah direset bersih kembali ke kondisi standar (`inventaris.sql` + `objek.sql`: 62 baris data contoh, 0 anomali pada `cek-inventaris.sql`, serta `v_barang_lengkap` & `v_penjualan_harian` siap dipakai saat migrasi `mysql2/promise` di **Pertemuan 14**).
+  * **Verifikasi:** Seluruh berkas SQL lolos eksekusi di MySQL 8.0.30, `npm run format:cek` lolos, `npm run lint` 0 warning/error, `npm run test:run` (**182 test lolos**), dan `npm run build` Next.js 16.4.6 Turbopack lolos bersih.
+
+---
+
+## 17. Aset Statis & Dokumentasi
 * **Folder `public/`**:
   * `foto.jpg`: Foto profil kandidat (digunakan pada `/cv`).
   * `deepseek-icon.svg`: Ikon paus DeepSeek vektor resolusi tajam (`#4D6BFE`).
@@ -387,7 +407,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 17. Konfigurasi Git & Riwayat Milestone
+## 18. Konfigurasi Git & Riwayat Milestone
 * **Branch Utama:** `main`.
 * **Remote Repository:** `https://github.com/Bhayu-Satriaa/raincamp`
 * **File `.gitignore`:** Mengabaikan `html-practice/` dan folder latihan internal `belajar-js/`.
@@ -411,7 +431,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 18. Proyek Pengayaan Mandiri: Mini-CRUD Mahasiswa (`D:\raincamp-simple-crud`)
+## 19. Proyek Pengayaan Mandiri: Mini-CRUD Mahasiswa (`D:\raincamp-simple-crud`)
 * **Lokasi Folder Proyek:** `D:\raincamp-simple-crud`
 * **Tujuan Belajar:** Mengasah pemahaman fundamental menghubungkan Next.js & React langsung ke database MySQL sungguhan (tanpa ORM abstrak) untuk operasi **Read, Create, Update, dan Delete (CRUD)** secara *Guided Hands-on* sebelum masuk Pertemuan 14 & sertifikasi BNSP.
 * **Lingkungan & Tech Stack:**
