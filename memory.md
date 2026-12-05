@@ -455,17 +455,21 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 20. Proyek Pengayaan Mandiri: Mini-CRUD Mahasiswa (`D:\raincamp-simple-crud`)
-* **Lokasi Folder Proyek:** `D:\raincamp-simple-crud`
-* **Tujuan Belajar:** Mengasah pemahaman fundamental menghubungkan Next.js & React langsung ke database MySQL sungguhan (tanpa ORM abstrak) untuk operasi **Read, Create, Update, dan Delete (CRUD)** secara *Guided Hands-on* sebelum masuk Pertemuan 14 & sertifikasi BNSP.
+## 20. Proyek Pengayaan Mandiri: Mini-CRUD Mahasiswa (`D:\raincamp-simple-crud` — FOKUS LATIHAN AKTIF)
+* **Status & Checkpoint Saat Ini:** **CHECKPOINT TAHAP 0 — Setup Proyek Pertama Kali via `npx create-next-app@latest`** di folder terpisah di luar `D:\raincamp` (mis. `D:\raincamp-simple-crud`), dilanjutkan **Guided Hands-on Coding** mulai Tahap 1.
+* **Lokasi Folder Proyek:** `D:\raincamp-simple-crud` *(dibuat sejajar dengan `D:\raincamp`, bukan di dalamnya, agar tidak bentrok nested `.git` dan `package-lock.json`)*.
+* **Tujuan Belajar:** Mengasah kemahiran langsung (*muscle memory*) membangun aplikasi **CRUD sederhana dari nol** menghubungkan **Next.js 16 (App Router) & React 19** langsung ke **MySQL (`mysql2/promise`)** pasca-Pertemuan 14 & persiapan sertifikasi BNSP Junior Programmer.
 * **Lingkungan & Tech Stack:**
-  * **Framework:** Next.js (App Router, JavaScript `.js`, Tailwind CSS, ESLint, alias `@/*`).
-  * **Database Lokal:** MySQL di Laragon (`D:\laragon`, dikelola via HeidiSQL / phpMyAdmin).
-  * **Driver Database:** `mysql2` (`mysql2/promise` dengan *Connection Pool* & *Prepared Statement* `?` anti SQL Injection).
-  * **Perintah Setup Awal di `D:\raincamp-simple-crud`:**
+  * **Framework:** Next.js 16 (App Router, JavaScript `.js`, Tailwind CSS, ESLint, alias `@/*`, tanpa `src/`).
+  * **Database Lokal:** MySQL 8.0.30 di Laragon (`D:\laragon`, dikelola via Terminal / HeidiSQL / phpMyAdmin).
+  * **Driver Database:** `mysql2` (`mysql2/promise` dengan *Connection Pool* & *Prepared Statement* `?` anti SQL Injection) + `server-only`.
+  * **Perintah Setup Awal Pertama Kali (jalankan dari `D:\`):**
     ```powershell
-    npx create-next-app@latest . --js --tailwind --eslint --app --no-src-dir --import-alias "@/*"
-    npm install mysql2
+    cd D:\
+    npx create-next-app@latest raincamp-simple-crud --js --tailwind --eslint --app --no-src-dir --no-cache-components --import-alias "@/*" --use-npm --yes
+    cd D:\raincamp-simple-crud
+    npm install mysql2 server-only
+    npm run dev
     ```
 * **Skema Database (`latihan_nextjs`) & Tabel (`mahasiswa`):**
   ```sql
