@@ -448,6 +448,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
   * `089387b`: `feat(p11): selesaikan modul p11 - server actions, validasi zod di server, sesi jwt jose, proxy.js, rute admin terproteksi, tantangan sprint, dan 182 test`.
   * `1b2b07c`: `feat(p12): selesaikan modul p12 - database mysql inventaris_toko 3nf, erd svg, 62 data contoh, query dasar q1-q12, tantangan siap, dan portofolio unit 020`.
   * `3e487a5`: `feat(p13): selesaikan modul p13 - 20 query laporan, view & index, transaksi penjualan, debug & soal asesmen, tantangan siap, dan portofolio unit 020`.
+  * `9421249`: `feat(p14): selesaikan modul p14 - akses basis data mysql2 pool, query berparameter, test terisolasi inventaris_toko_test, tantangan siap, dan portofolio unit 021`.
 * **Workflow Push:** Setiap ada perubahan fungsional atau dokumentasi, lakukan build check (`npm run build`), commit dengan format semantik (`feat:`, `docs:`), dan push ke `origin main`.
 * **Pembuatan PDF:** Menggunakan Microsoft Edge headless via PowerShell:
   `Start-Process msedge -ArgumentList '--headless=new', '--print-to-pdf="<output.pdf>"', '--no-pdf-header-footer', '<file.html>' -Wait`
