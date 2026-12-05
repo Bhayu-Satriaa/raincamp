@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import LabelStok from "@/components/LabelStok";
-import { ambilBarangTercache } from "@/lib/data-barang-server";
-import { barangSekategori, cariBarang } from "@/lib/barang";
+import { ambilBarangTercache, ambilBarangTercacheById } from "@/lib/data-barang-server";
+import { barangSekategori } from "@/lib/barang";
 import { formatRupiah } from "@/lib/format";
 import TombolKembali from "@/components/TombolKembali";
 
@@ -22,7 +22,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const barang = cariBarang(await ambilBarangTercache(), id);
+  const barang = await ambilBarangTercacheById(id);
   if (!barang) return { title: "Barang tidak ditemukan" };
   return {
     title: barang.nama,
@@ -32,11 +32,10 @@ export async function generateMetadata({ params }) {
 
 export default async function DetailBarang({ params }) {
   const { id } = await params;
-  const daftarBarang = await ambilBarangTercache();
-  const barang = cariBarang(daftarBarang, id);
+  const barang = await ambilBarangTercacheById(id);
   if (!barang) notFound();
 
-  const serupa = barangSekategori(daftarBarang, barang);
+  const serupa = barangSekategori(await ambilBarangTercache(), barang);
   const baris = [
     [
       "Kode",

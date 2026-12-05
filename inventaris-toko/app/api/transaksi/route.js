@@ -1,7 +1,7 @@
 import { revalidateTag } from "next/cache";
-import { ambilSemuaBarang, simpanSemuaBarang } from "@/lib/repo-barang";
+import { ambilSemuaBarang, kurangiStokBarang } from "@/lib/repo-barang";
 import { TAG_BARANG } from "@/lib/data-barang-server";
-import { hitungRingkasan, kurangiStok } from "@/lib/keranjang";
+import { hitungRingkasan } from "@/lib/keranjang";
 import { buatSkemaPembayaran, galatPerKolom } from "@/lib/skema";
 import { gagal, bacaJson } from "@/lib/respons";
 
@@ -28,7 +28,7 @@ export async function POST(request) {
   const bayar = buatSkemaPembayaran(ringkasan.total).safeParse(isian);
   if (!bayar.success) return gagal(400, "Data pembayaran tidak valid.", galatPerKolom(bayar));
 
-  await simpanSemuaBarang(kurangiStok(daftar, item));
+  await kurangiStokBarang(item); // SEMENTARA: P16 memakai transaksi database dan menyimpan struk
   revalidateTag(TAG_BARANG, { expire: 0 });
 
   const { pelanggan, metode } = bayar.data;

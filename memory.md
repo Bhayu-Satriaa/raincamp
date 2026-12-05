@@ -110,6 +110,9 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 * **`modul/P13/` — Pertemuan 13: SQL Lanjutan (Laporan, JOIN, Subquery, VIEW, Index, & Transaksi Database)**
   * **Unit SKKNI:** `J.620100.020.02` (Menggunakan SQL).
   * **File:** `1-materi.docx` (Penyaringan `BETWEEN`/`IN`/`LIKE`, pagination `LIMIT ... OFFSET`, agregasi, urutan kerja `FROM`–`WHERE`–`GROUP BY`–`HAVING`, `INNER JOIN` vs `LEFT JOIN` & anti-join, subquery skalar/`NOT EXISTS`/berkorelasi & jebakan `NOT IN` + `NULL`, `VIEW`, `INDEX` & `EXPLAIN`, transaksi `START TRANSACTION`/`COMMIT`/`ROLLBACK` & penjaga `ROW_COUNT()`, 10 kasus debugging, serta pemetaan query ke halaman P15–P16) dan `2-praktik (1).docx` (Praktik terpandu A1–A5, Proyek B 20 query `laporan.sql` + Tantangan `L21`–`L22` & index `L13`, kunci lengkap `laporan.sql` / `objek.sql` / `transaksi-penjualan.sql` / `debug-query.sql` / `soal-asesmen.sql`, serta evaluasi C1–C7).
+* **`modul/P14/` — Pertemuan 14: Menerapkan Akses Basis Data (Next.js 16 + `mysql2/promise`)**
+  * **Unit SKKNI:** `J.620100.021.02` (Menerapkan Akses Basis Data).
+  * **File:** `1-materi.docx` (Alur browser $\rightarrow$ Next.js $\rightarrow$ MySQL, singleton connection pool `lib/db.js` dengan `server-only` + `globalThis` + `decimalNumbers: true`, pengguna khusus `toko_app` *least privilege*, jebakan `#` di `.env.local`, SQL injection vs prepared statement `pool.execute(sql, [nilai])`, `insertId` & `affectedRows`, cache `"use cache"` + `ambilBarangTercacheById`, isolasi database test `inventaris_toko_test` via `.env.test.local`, serta debugging 10 galat koneksi/query) dan `2-praktik (1).docx` (Praktik terpandu A1–A4, Proyek B daftar/detail/tambah/ubah/hapus dari MySQL + 15 langkah uji + Tantangan filter SQL `LIKE ?` & `ambilBarangByKode`, kunci lengkap, evaluasi C1–C6).
 
 ---
 
@@ -393,7 +396,26 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 17. Aset Statis & Dokumentasi
+## 17. Implementasi Pertemuan 14: Menerapkan Akses Basis Data — Next.js & MySQL (SELESAI)
+* **Panduan Sumber:** `modul/P14/1-materi.docx` & `modul/P14/2-praktik (1).docx` (Unit SKKNI `J.620100.021.02` — Menerapkan Akses Basis Data).
+* **Koneksi, Pengguna Khusus, & Pool MySQL (`inventaris-toko/`):**
+  * Pengguna database khusus aplikasi `'toko_app'@'localhost'` (*least privilege*, terbatas pada `inventaris_toko.*` dan `inventaris_toko_test.*`).
+  * Paket `mysql2` (`^3.26.1`), konfigurasi `.env.local` (`DB_NAME=inventaris_toko`, `DB_PASSWORD` berapit kutip ganda karena mengandung `#`), `.env.test.local` (`DB_NAME=inventaris_toko_test`), dan `.env.example` bersih berisi placeholder.
+  * `lib/db.js`: Singleton `mysql.createPool` dengan `import "server-only"`, `connectionLimit: 10`, `waitForConnections: true`, `decimalNumbers: true`, `dateStrings: true`, dan penyimpanan `globalThis.poolInventaris` saat development.
+  * `scripts/db-reset.mjs` & `package.json`: Skrip `npm run db:reset` dan `npm run db:reset:test` pembentuk ulang skema & data awal dari `database/inventaris.sql` + `database/objek.sql`.
+* **Lapisan Repositori Berparameter & Cache Server (`lib/` & `app/`):**
+  * `lib/repo-barang.js`: Mengganti akses berkas JSON menjadi query `mysql2/promise` berparameter `?` anti-SQL injection (`idSah`, `ambilSemuaBarang`, `saringBarang`, `ambilBarang`, `ambilBarangByKode`, `kodeDipakai`, `simpanBarangBaru` dengan `INSERT ... SELECT k.id FROM kategori`, `perbaruiBarang`, `hapusBarangById`, dan `kurangiStokBarang`).
+  * `lib/data-barang-server.js`, `app/barang/[id]/page.js`, & `app/admin/barang/[id]/edit/page.js`: Penambahan `ambilBarangTercacheById(id)` (`"use cache"`, `cacheTag("barang")`, `cacheLife("hours")`).
+  * `app/admin/aksi.js` & `app/api/**`: Migrasi `simpanBarang`, `hapusBarangAksi`, `GET/POST /api/barang`, `GET/PUT/DELETE /api/barang/[id]`, dan `POST /api/transaksi` ke fungsi repositori MySQL sambil menjaga fitur *flash message* (`simpanPesanKilat`), *rate limit* login (`batas-login.js`), paginasi `?urut=&halaman=`, dan `/api/ringkasan`.
+  * **Tantangan Kategori Siap:** Penyaringan `GET /api/barang?kata=...&kategori=...` langsung di SQL (`saringBarang` memakai `LIKE ?` dengan wildcard `%` pada elemen parameter) serta fungsi `ambilBarangByKode(kode)` lengkap dengan pengujian anti-SQL injection (`' OR '1'='1`).
+* **Pengujian Terisolasi, Portofolio, & Verifikasi Produksi:**
+  * `vitest.config.mjs` (alias `server-only` ke `empty.js` & `fileParallelism: false`) + `vitest.setup.js` (`nextEnv.loadEnvConfig`), `__tests__/repo-barang.test.js` (+13 test lapisan data & SQL injection), dan `__tests__/api-barang.test.js` (20 test terhadap `inventaris_toko_test`, termasuk penolakan *foreign key* `ER_ROW_IS_REFERENCED_2` / `1451`).
+  * `docs/catatan-akses-db-p14.md`: Dokumentasi alur koneksi & pool, audit keamanan query C3, referensi 10 galat C2/C4, kunci kuis C5, dan jawaban 12 soal latihan konsep.
+  * **Verifikasi:** `npm run test:run` (14 berkas, **196 test lolos**; `inventaris_toko` tetap utuh 12 barang), `npm run lint` (0 error/warning termasuk JSDoc), `npm run format:cek` lolos, `npm run build` Next.js 16.4.6 Turbopack lolos (`29/29` rute terbentuk), dan uji HTTP server produksi terverifikasi.
+
+---
+
+## 18. Aset Statis & Dokumentasi
 * **Folder `public/`**:
   * `foto.jpg`: Foto profil kandidat (digunakan pada `/cv`).
   * `deepseek-icon.svg`: Ikon paus DeepSeek vektor resolusi tajam (`#4D6BFE`).
@@ -407,7 +429,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 18. Konfigurasi Git & Riwayat Milestone
+## 19. Konfigurasi Git & Riwayat Milestone
 * **Branch Utama:** `main`.
 * **Remote Repository:** `https://github.com/Bhayu-Satriaa/raincamp`
 * **File `.gitignore`:** Mengabaikan `html-practice/` dan folder latihan internal `belajar-js/`.
@@ -432,7 +454,7 @@ Struktur modul pelatihan sertifikasi Junior Programmer telah dikelompokkan rapi 
 
 ---
 
-## 19. Proyek Pengayaan Mandiri: Mini-CRUD Mahasiswa (`D:\raincamp-simple-crud`)
+## 20. Proyek Pengayaan Mandiri: Mini-CRUD Mahasiswa (`D:\raincamp-simple-crud`)
 * **Lokasi Folder Proyek:** `D:\raincamp-simple-crud`
 * **Tujuan Belajar:** Mengasah pemahaman fundamental menghubungkan Next.js & React langsung ke database MySQL sungguhan (tanpa ORM abstrak) untuk operasi **Read, Create, Update, dan Delete (CRUD)** secara *Guided Hands-on* sebelum masuk Pertemuan 14 & sertifikasi BNSP.
 * **Lingkungan & Tech Stack:**

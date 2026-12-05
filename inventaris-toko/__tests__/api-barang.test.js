@@ -1,9 +1,10 @@
 // @vitest-environment node
 // Route Handler diuji langsung: panggil GET/POST/... dengan objek Request, periksa Response.
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { mkdtemp, mkdir, copyFile, readFile, rm } from "node:fs/promises";
-import path from "node:path";
-import os from "node:os";
+// Sejak Pertemuan 14 data ada di MySQL: setiap test dimulai dari database test yang baru dibuat ulang
+// (inventaris_toko_test di .env.test.local), sehingga urutan test tidak saling memengaruhi.
+import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
+import { resetDatabase } from "@/scripts/db-reset.mjs";
+import { pool } from "@/lib/db";
 
 // revalidateTag hanya berjalan di dalam Next.js; di test diganti fungsi palsu
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), cacheTag: vi.fn(), cacheLife: vi.fn() }));
@@ -17,23 +18,13 @@ import { GET, PUT, DELETE } from "@/app/api/barang/[id]/route";
 import { POST as bayarPOST } from "@/app/api/transaksi/route";
 import { GET as ringkasanGET } from "@/app/api/ringkasan/route";
 
-const AKAR_PROYEK = process.cwd();
-let folderUji;
-
-// Setiap test memakai salinan data awal di folder sementara (process.cwd() diarahkan ke sana)
 beforeEach(async () => {
+  await resetDatabase();
   vi.clearAllMocks();
-  folderUji = await mkdtemp(path.join(os.tmpdir(), "inventaris-"));
-  await mkdir(path.join(folderUji, "data"));
-  await copyFile(path.join(AKAR_PROYEK, "data/barang-awal.json"), path.join(folderUji, "data/barang-awal.json"));
-  vi.spyOn(process, "cwd").mockReturnValue(folderUji);
   sesi.isi = { nama: "admin" };
 });
 
-afterEach(async () => {
-  vi.restoreAllMocks();
-  await rm(folderUji, { recursive: true, force: true });
-});
+afterAll(() => pool.end()); // tutup koneksi pool setelah semua test di berkas ini
 
 const minta = (url, method = "GET", body) =>
   new Request(`http://localhost${url}`, {
@@ -60,7 +51,7 @@ describe("GET /api/barang", () => {
     expect(await res.json()).toHaveLength(12);
   });
 
-  it("menyaring dengan ?kata dan ?kategori", async () => {
+  it("menyaring dengan ?kata dan ?kategori di SQL", async () => {
     const res = await daftarGET(minta("/api/barang?kata=sabun&kategori=Kebersihan"));
     expect((await res.json()).map((b) => b.nama)).toEqual(["Sabun Mandi", "Sabun Cuci Piring"]);
   });
@@ -82,14 +73,14 @@ describe("GET /api/barang", () => {
 });
 
 describe("POST /api/barang", () => {
-  it("201, header Location, data tersimpan, cache direvalidasi", async () => {
+  it("201, header Location, data tersimpan di MySQL, cache direvalidasi", async () => {
     const res = await POST(minta("/api/barang", "POST", BARU));
     expect(res.status).toBe(201);
     expect(res.headers.get("Location")).toBe("/api/barang/13");
     expect(await res.json()).toMatchObject({ id: 13, harga: 7000, stok: 10 });
 
-    const tersimpan = JSON.parse(await readFile(path.join(folderUji, "data/barang.json"), "utf8"));
-    expect(tersimpan).toHaveLength(13);
+    const [[{ jumlah }]] = await pool.query("SELECT COUNT(*) AS jumlah FROM barang");
+    expect(jumlah).toBe(13);
     expect(revalidateTag).toHaveBeenCalledWith("barang", { expire: 0 });
   });
 
@@ -138,11 +129,19 @@ describe("/api/barang/[id]", () => {
     expect((await res.json()).pesan).toBe("Body harus berupa JSON.");
   });
 
-  it("DELETE 204 tanpa isi, lalu 404", async () => {
-    const res = await DELETE(minta("/api/barang/12", "DELETE"), konteks(12));
+  it("DELETE 204 tanpa isi untuk barang yang belum pernah terjual, lalu 404", async () => {
+    const baru = await (await POST(minta("/api/barang", "POST", BARU))).json();
+    const res = await DELETE(minta(`/api/barang/${baru.id}`, "DELETE"), konteks(baru.id));
     expect(res.status).toBe(204);
     expect(await res.text()).toBe("");
-    expect((await DELETE(minta("/api/barang/12", "DELETE"), konteks(12))).status).toBe(404);
+    expect((await DELETE(minta(`/api/barang/${baru.id}`, "DELETE"), konteks(baru.id))).status).toBe(404);
+  });
+
+  it("DELETE barang yang pernah terjual ditolak foreign key (ditangani di P15)", async () => {
+    await expect(DELETE(minta("/api/barang/12", "DELETE"), konteks(12))).rejects.toMatchObject({
+      code: "ER_ROW_IS_REFERENCED_2",
+      errno: 1451,
+    });
   });
 });
 

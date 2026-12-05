@@ -5,9 +5,8 @@
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import * as sesiModul from "@/lib/sesi";
-import { ambilSemuaBarang, simpanSemuaBarang } from "@/lib/repo-barang";
+import { ambilBarang, kodeDipakai, simpanBarangBaru, perbaruiBarang, hapusBarangById } from "@/lib/repo-barang";
 import { TAG_BARANG } from "@/lib/data-barang-server";
-import { tambahBarang, ubahBarang, hapusBarang, cariBarang } from "@/lib/barang";
 import { skemaBarang, skemaMasuk, galatPerKolom } from "@/lib/skema";
 import { bolehCobaLogin, catatGagalLogin, resetGagalLogin } from "@/lib/batas-login";
 
@@ -35,11 +34,10 @@ export async function simpanBarang(keadaanLama, formData) {
     return { pesan: "Periksa kembali isian yang ditandai.", galat: galatPerKolom(hasil), isian };
   }
 
-  const daftar = await ambilSemuaBarang();
-  if (id !== null && !cariBarang(daftar, id)) {
+  if (id !== null && !(await ambilBarang(id))) {
     return { pesan: "Barang sudah tidak ada.", galat: {}, isian };
   }
-  if (daftar.some((b) => b.kode === hasil.data.kode && b.id !== id)) {
+  if (await kodeDipakai(hasil.data.kode, id)) {
     return {
       pesan: "Periksa kembali isian yang ditandai.",
       galat: { kode: "Kode sudah dipakai barang lain." },
@@ -47,7 +45,9 @@ export async function simpanBarang(keadaanLama, formData) {
     };
   }
 
-  await simpanSemuaBarang(id === null ? tambahBarang(daftar, hasil.data) : ubahBarang(daftar, id, hasil.data));
+  if (id === null) await simpanBarangBaru(hasil.data);
+  else await perbaruiBarang(id, hasil.data);
+
   await sesiModul.simpanPesanKilat?.(
     id === null ? `${hasil.data.nama} berhasil ditambahkan.` : `${hasil.data.nama} berhasil diperbarui.`,
   );
@@ -62,10 +62,8 @@ export async function simpanBarang(keadaanLama, formData) {
  */
 export async function hapusBarangAksi(formData) {
   if (!(await sesiModul.ambilSesi())) redirect("/login");
-  const daftar = await ambilSemuaBarang();
-  const barang = cariBarang(daftar, formData.get("id"));
-  if (barang) {
-    await simpanSemuaBarang(hapusBarang(daftar, barang.id));
+  const barang = await ambilBarang(formData.get("id"));
+  if (barang && (await hapusBarangById(barang.id))) {
     await sesiModul.simpanPesanKilat?.(`${barang.nama} berhasil dihapus.`);
     updateTag(TAG_BARANG);
   }
